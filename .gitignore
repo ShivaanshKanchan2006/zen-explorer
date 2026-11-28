@@ -21,3 +21,16 @@ __pycache__/
 ZenExplorer-*.png
 # Curated mock screenshots are tracked
 !docs/screenshots/ZenExplorer-*.png
+
+# Local reports and credential stores
+ReleaseCheck*.zip
+*.env
+*.kdbx
+*.keystore
+*.crt
+*.cer
+*.sqlite
+*.db
+*.dmp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,17 @@
+"""Static checks for the private GitHub source snapshot (not native testing)."""
+import ast
+import json
+from pathlib import Path
+root = Path(__file__).resolve().parents[1]
+m = json.loads((root/'extension/manifest.json').read_text())
+v = m['version']
+assert m['browser_specific_settings']['gecko']['id'] == 'zen-explorer@local.dev'
+assert set(m['permissions']) == {'nativeMessaging', 'storage'}
+assert m['content_security_policy'] == "script-src 'self'; object-src 'none'; connect-src 'none'"
+for p, token in [('extension/explorer.js', f"VERSION='{v}'"), ('native/Host.cs', f'const string Version="{v}"'), ('extension/explorer.html', 'v'+v), ('tests/WindowsSmoke.ps1', v)]:
+    assert token in (root/p).read_text(encoding='utf-8-sig'), f'Version mismatch: {p}'
+for p in (root/'tests').glob('*.py'):
+    ast.parse(p.read_text(encoding='utf-8-sig'), filename=str(p))
+for p in ('README.md', 'PRIVACY.md', 'SECURITY.md', 'CHANGELOG.md', 'docs/SIGNING.md', 'docs/TESTING.md', 'Install.cmd', 'Install.ps1', 'ReleaseCheck.cmd'):
+    assert (root/p).is_file(), p
+print(f'PASS: v{v} manifest, source version agreement, test syntax and repository documents')

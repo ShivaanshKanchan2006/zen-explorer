@@ -8,4 +8,4 @@ Do not post exploits, real paths, files, credentials or clipboard data in public
 
 ## Scope and limitations
 
-Staged transfers, no automatic overwrite, bounded native sessions, path validation and operation-specific identity checks reduce risk but do not guarantee safety against every filesystem race, malformed archive or third-party shell extension. Keep backups. The v1.0.0 automated Windows report and simulated UI results are evidence of tested scenarios only.
+Staged transfers, no automatic overwrite, bounded native sessions, path validation and operation-specific identity checks reduce risk but do not guarantee safety against every filesystem race, malformed archive or third-party shell extension. Keep backups. The v1.0.0 automated Windows report and simulated UI results are evidence of tested scenarios only; see `docs/DEVELOPMENT.md` for remaining public-release gates.

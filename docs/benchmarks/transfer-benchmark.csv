@@ -1,0 +1,5 @@
+﻿"Version","Run","Verified","SizeMiB","ElapsedMs","EffectiveMiBPerSecond","HashMatch"
+"1.0.0","1","False","32","120.06","266.53","True"
+"1.0.0","1","True","32","169.38","188.93","True"
+"1.0.0","2","False","32","112.15","285.34","True"
+"1.0.0","2","True","32","180.54","177.25","True"

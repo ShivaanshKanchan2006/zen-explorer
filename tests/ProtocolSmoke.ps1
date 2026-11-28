@@ -1,0 +1,45 @@
+# Negative framing tests. No real files are modified. Import tests use a disposable folder.
+$ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'NativeTestSupport.ps1')
+$exe=Join-Path $env:LOCALAPPDATA 'ZenExplorer\ZenExplorerHost.exe'
+if (!(Test-Path -LiteralPath $exe)) { throw 'Install the matching helper first.' }
+function Start-TestHost {
+ $psi=New-Object Diagnostics.ProcessStartInfo
+ $psi.FileName=$exe;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
+ return [Diagnostics.Process]::Start($psi)
+}
+function Send-TestFrame([Diagnostics.Process]$Process,[byte[]]$Bytes,[int]$Declared=$Bytes.Length) {
+ $s=$Process.StandardInput.BaseStream;$head=[BitConverter]::GetBytes($Declared)
+ $s.Write($head,0,4);$s.Write($Bytes,0,$Bytes.Length);$s.Flush()
+}
+function Encode([string]$Text){ return ,([Text.Encoding]::UTF8.GetBytes($Text)) }
+function Assert-Rejected([string]$Name,[byte[]]$Bytes,[int]$Declared=$Bytes.Length) {
+ $p=Start-TestHost
+ try { Send-TestFrame $p $Bytes $Declared; $p.StandardInput.Close(); $r=Read-TestFrame $p 15; if ($r.ok -ne $false) { throw "$Name was not rejected." }; Write-Host "PASS: $Name" }
+ finally { Close-TestHost $p }
+}
+Assert-Rejected 'Zero length' ([byte[]]@()) 0
+Assert-Rejected 'Negative length' ([byte[]]@()) -1
+Assert-Rejected 'Oversized length' ([byte[]]@()) 1000001
+Assert-Rejected 'Truncated frame' (Encode '{}') 9
+Assert-Rejected 'Malformed UTF-8' ([byte[]]@(0xC0,0xAF))
+Assert-Rejected 'Null request' (Encode 'null')
+Assert-Rejected 'Malformed JSON' (Encode '{')
+Assert-Rejected 'Unsupported operation' (Encode '{"op":"notAnOperation"}')
+Assert-Rejected 'Wrong version' (Encode '{"op":"home","clientVersion":"0.0.0"}')
+$root=Join-Path ([IO.Path]::GetTempPath()) ('zen-protocol-test-'+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $root | Out-Null
+try {
+ foreach ($case in @(@{Name='Null import frame';Payload=(Encode 'null')},@{Name='Invalid UTF-8 import frame';Payload=([byte[]]@(0xC0,0xAF))},@{Name='Unexpected import frame';Payload=(Encode '{"op":"home"}')},@{Name='Incorrect import offset';Payload=(Encode '{"op":"importChunk","offset":4,"data":"YQ=="}')})) {
+  $p=Start-TestHost
+  try {
+   $start=@{op='importFile';path=$root;name='fixture.bin';size=1}|ConvertTo-Json -Compress
+   Send-TestFrame $p (Encode $start);$r=Read-TestFrame $p 15
+   if ($r.eventType -ne 'importReady') { throw 'Import fixture could not initialize.' }
+   Send-TestFrame $p $case.Payload;$r=Read-TestFrame $p 15
+   if ($r.ok -ne $false) { throw "$($case.Name) was not rejected." }
+  } finally { Close-TestHost $p }
+  if (@(Get-ChildItem -LiteralPath $root -Force).Count -ne 0) { throw 'Failed import left published or staging data.' }
+  Write-Host "PASS: $($case.Name), no published or staged file remains."
+ }
+} finally { Remove-Item -LiteralPath $root -Recurse -Force }

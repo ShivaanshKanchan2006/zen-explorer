@@ -1,0 +1,15 @@
+# Development
+
+No frontend compilation is required. The extension-only XPI is a ZIP of files directly inside `extension/`, with the manifest at its root. An unsigned archive is not a signed add-on.
+
+- Use Node.js for JavaScript syntax checks (`node --check extension/explorer.js`).
+- Use Python 3 to run `python tests/repository_check.py` for static source checks.
+- UI harness: Linux, Python Playwright and system Chromium at `/usr/bin/chromium`. Run `python tests/ui_smoke.py`, `python tests/layout_smoke.py`, `python tests/dialog_layout_smoke.py`. These use mocks, not the real Windows filesystem.
+- Native acceptance: on Windows, install the matching helper with `Install.cmd`, then `ReleaseCheck.cmd`. The generated report contains local environment information; review before sharing. Test only on disposable data.
+- `tests/PackageCheck.py` checks the complete release ZIP and its embedded XPI source parity. It takes the ZIP path as argument.
+
+CI in this private import runs source checks only. It cannot establish Windows native behavior or browser integration. Changes to protocol, installer or filesystem logic require native regression testing; changes to UI require simulated and actual-browser checks. Preserve extension ID and version consistency. No credentials or real user data belong in the repository.
+
+## Distribution readiness
+
+Before public release: obtain owner approval of the license and third-party notices; verify Windows and standard Firefox compatibility, security boundaries, installer/onboarding, and safe companion updates; complete Mozilla review and signed-installation tests. Review Git history and release assets for personal information, credentials and metadata. Keep public claims aligned with actual results. See [signing](SIGNING.md) and [testing](TESTING.md).

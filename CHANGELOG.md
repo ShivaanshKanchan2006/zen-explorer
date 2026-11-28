@@ -1,17 +1,31 @@
 # Changelog
 
 ## 1.0.1 — private release candidate
-- Correct task-specific dialog widths and narrow-window layout.
-- Simplify routine descriptions and improve destination and Recycle Bin controls.
-- Preserve native file operations; update matching version constant.
-- Simulated frontend suite passed; Windows 1.0.1 acceptance and signing pending.
+- Fixed overly wide dialogs; added task-specific widths and responsive wrapping.
+- Improved destination shortcuts, Recycle Bin layout and action sizing; shortened repetitive descriptions while retaining safety warnings.
+- Preserved long-path fixes and native operations; synchronized the helper version.
+- Simulated frontend regressions passed. Matching Windows acceptance and signing remain pending.
 
 ## 1.0.0
-- Long-path presentation, pinned-folder updates, history and split-view improvements.
-- All nine Windows automated validation stages passed.
+- Corrected pinned/recent folder and history overflow, case-insensitive path history, unpin refresh, breadcrumb visibility and narrow layouts.
+- All nine native Windows validation stages passed.
 
 ## 0.18.0
-- Bounded read-only native sessions, idle shutdown and warm/cold benchmarks.
+- Reused bounded read-only native sessions with idle shutdown, isolated writes and fallback. Added warm-session and verified-transfer benchmarks.
 
-## 0.17.1 and earlier
-- Native validation fixes, file management, archives, search, previews, theme support, unified clipboard and interface consolidation.
+## 0.17.x
+- Added release validation runner, installer rollback, protocol checks, and fixed Recycle Bin native structure packing.
+
+## 0.14–0.16
+- Added archive formats, folder comparison, native folder picker, shortcuts, thumbnails and structured text previews.
+- Hardened path handling, accessibility, refresh behavior and bounded history. Consolidated transfer verification, preview controls and activity.
+
+## 0.10–0.13
+- Unified Windows clipboard, added direct destinations, paged snapshots, optional 7-Zip integration, verified copying, cross-tab invalidation, and preview search/wrap.
+- Streamed cross-drive file transfer progress and cancellation; improved settings and navigation.
+
+## 0.1–0.9
+- Established the extension and Windows native helper, browsing, themes, file operations, archives, previews, search, sorting and paging.
+- Added native shell actions, Recycle Bin browsing, undo/redo, batch rename, file imports, hashes, expandable folder tree, duplicate detection and experimental restore.
+
+See [testing](docs/TESTING.md) for validation scope. The initial repository source import is a snapshot, not reconstructed historical Git commits.

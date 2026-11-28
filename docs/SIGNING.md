@@ -1,0 +1,7 @@
+# Extension signing
+
+The development XPI is unsigned and is not a permanent installation solution. Do not disable signature enforcement. Before distribution, complete Windows and real-browser acceptance, review the current Mozilla policies and confirm the required data-transmission classification and consent for local native messaging. See [privacy disclosure](../PRIVACY.md).
+
+- Use the [Mozilla Add-ons Developer Hub](https://addons.mozilla.org/developers/) and follow the [submission instructions](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/). Choose the intended distribution channel. The [data-consent documentation](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/) and [add-on policies](https://extensionworkshop.com/documentation/publish/add-on-policies/) describe applicable requirements. Do not claim `none` solely because there is no telemetry.
+- Preserve the extension ID `zen-explorer@local.dev` and coordinate any migration with the native host registration. Build an extension-only XPI after completing required manifest changes. Supply native source and reproducible instructions if requested. Never include API credentials or signing keys in source or release assets.
+- After approval, install the matching helper and signed XPI, then verify native communication, basic file operations, restart persistence and update compatibility. Public listing remains pending; the helper and extension currently require matching versions.

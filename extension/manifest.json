@@ -1,0 +1,39 @@
+{
+  "manifest_version": 2,
+  "name": "Zen Explorer",
+  "version": "1.0.1",
+  "description": "A local-first Windows file explorer inside Zen.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "zen-explorer@local.dev",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_title": "Open Zen Explorer",
+    "default_icon": "icon.svg"
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  },
+  "commands": {
+    "open-explorer": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "Open Zen Explorer"
+    }
+  },
+  "content_security_policy": "script-src 'self'; object-src 'none'; connect-src 'none'"
+}
