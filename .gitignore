@@ -1,0 +1,23 @@
+# Local/test output and secrets
+ReleaseCheck-*/
+__pycache__/
+*.pyc
+*.exe
+*.dll
+*.pdb
+*.xpi
+*.zip
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*.tmp
+*.previous
+.vscode/
+.idea/
+ZenExplorer-*.png
+# Curated mock screenshots are tracked
+!docs/screenshots/ZenExplorer-*.png
