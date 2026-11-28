@@ -1,77 +1,224 @@
 # Zen Explorer
 
-**Your browser. Your files. One workspace.**
+**A Windows file manager, built into your browser workspace.**
 
-A local-first Windows file manager inside Zen Browser, built as a Firefox WebExtension with a lightweight native Windows companion. Independent project; not affiliated with Zen Browser, Mozilla, or Microsoft.
+Zen Explorer brings local file management into Zen Browser through a Firefox WebExtension and a lightweight Windows companion. Browse your drives, organize files, search your computer, inspect documents, manage archives and verify file integrity without constantly switching to Windows Explorer.
 
-![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![Status: private preview](https://img.shields.io/badge/status-private%20preview-orange) ![Architecture](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63)
+![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
 
-> Private release candidate. The extension is unsigned; public distribution and permanent installation are pending Mozilla review, licensing and further compatibility checks. Windows automated acceptance passed on v1.0.0; v1.0.1 has simulated frontend regression results and awaits its own native acceptance.
+![Zen Explorer workspace with file browser and details panel](docs/screenshots/ZenExplorer-preview.png)
 
-![Zen Explorer main interface with simulated files](docs/screenshots/ZenExplorer-preview.png)
+## Why Zen Explorer?
+
+- **Browser-native workflow:** Open folders in ordinary browser tabs and use Zen's split view alongside websites, documents and development tools.
+- **Real filesystem operations:** Work with local Windows files through a native companion, rather than a read-only browser directory viewer.
+- **Integrated utilities:** Search, archive, preview, compare and verify files without installing a separate application for every task.
+- **Local-first design:** No telemetry, cloud storage requirement, resident helper service or additional filesystem indexer.
 
 ## Features
 
-- Browse drives, folders and pinned locations using browser tabs, a lazy folder tree, list/grid views and Zen split view.
-- Native file management: unified Windows clipboard, copy/move, rename, batch rename, creation, recycle, eligible undo/redo and optional verified copies.
-- Local folder search, recursive search and optional Everything integration.
-- ZIP, TAR, GZIP and TAR.GZ extraction; additional formats through optional 7-Zip, subject to documented limits.
-- File previews, file/folder comparisons, duplicate discovery, SHA-256 verification and folder sizes.
-- Theme matching, adjustable appearance, compact dialogs, keyboard shortcuts and native shell actions.
+### File browsing and navigation
 
-<table><tr><td width="50%"><img src="docs/screenshots/ZenExplorer-copy-polished.png" alt="Copy destination dialog"></td><td width="50%"><img src="docs/screenshots/ZenExplorer-recycle-polished.png" alt="Recycle Bin dialog"></td></tr><tr><td>Compact transfer dialog</td><td>Integrated Recycle Bin</td></tr></table>
+- Browse local drives, connected removable storage and the standard Windows user folders from **This PC**.
+- Expand folders on demand in the directory tree; pin frequently used locations and optionally remember recent folders.
+- Open folders in new Zen tabs, including multiple selected folders at once. Use typed paths, breadcrumbs, parent navigation and back/forward history.
+- Switch between Details and Grid views, with sorting by name, date, type or size; filter hidden items and file/folder types.
+- Navigate paged listings and select multiple items with checkboxes, keyboard shortcuts, selection inversion or wildcard filename patterns on the current page.
+- Copy full file and folder paths to the system clipboard.
 
-Screenshots use a simulated filesystem, not personal files. Native context menus and direct Recycle Bin restoration have documented limitations.
+### Native file management
+
+- Create files and folders, rename items, and batch rename with numbered names, preserved extensions and a preview before applying changes.
+- Cut, copy and paste files using the **Windows system clipboard**, interoperable with Windows Explorer and other Zen Explorer tabs.
+- Copy or move selected items directly to a destination, using shortcuts, an absolute path or the native Windows folder picker without replacing clipboard contents.
+- Monitor transfer progress, throughput and estimated time remaining where byte-level progress is available. Cancel supported active transfers or stop a batch after the current item.
+- Choose Skip existing or Keep both when destinations conflict; no automatic overwrite.
+- Import individual files dropped from external applications (up to 20 files, 128 MiB per file).
+- Undo and redo eligible operations, with a tab-local activity history.
+
+### Search and discovery
+
+| Search mode | Scope |
+| --- | --- |
+| This folder | Filter the current directory |
+| This folder + subfolders | Recursive local search |
+| Everything | Fast indexed filename/path search using the optional Everything ES integration |
+
+Filter search results by item type, sort them, copy their paths and open their containing folders.
+
+### Previews and file inspection
+
+- Inspect file metadata and calculate folder sizes from the Details panel.
+- Preview supported images, plain text, source code and configuration files.
+- Search within loaded text previews, toggle wrapping and copy preview text.
+- Inspect formatted JSON and CSV where the loaded content permits it.
+- Extract readable text from DOCX, PPTX and XLSX documents without launching Office.
+- Browse ZIP contents, and supported additional archive contents with 7-Zip.
+- Request Windows shell thumbnails where an appropriate preview provider is installed.
+- Open supported media and PDFs in Zen or launch the associated Windows application.
+
+Office previews are bounded text extraction, not full document rendering. Preview support depends on file type, size and available shell providers.
+
+### Archive management
+
+| Format | Supported operations |
+| --- | --- |
+| ZIP | Create, extract and list contents |
+| TAR (standard USTAR) | Extract |
+| GZIP, TAR.GZ / TGZ | Decompress or extract |
+| 7Z, RAR | Extract and list with optional 7-Zip |
+| XZ, BZIP2 | Decompress with optional 7-Zip |
+
+Create ZIP archives directly from selected files and folders. Test supported archive integrity or open archives in 7-Zip when it is installed. Supported extraction operations use staging and reject unsafe archive paths; format and size limits apply.
+
+### File comparison and integrity
+
+- **Verified copying:** Optionally compare SHA-256 hashes of source and staged file contents before finalizing a copy.
+- **Checksums:** Calculate, copy and verify SHA-256 values against expected hashes.
+- **File comparison:** Compare two files by their contents.
+- **Folder comparison:** Compare two directory trees and identify missing or differing files.
+- **Duplicate discovery:** Scan a folder and its subfolders for matching non-empty file contents; review results and navigate to their locations.
+- **File attributes:** Inspect and change supported hidden/read-only flags on ordinary files.
+
+These utilities compare main file contents, not every Windows security attribute, alternate stream or filesystem metadata field. Duplicate discovery and comparisons have scan limits.
+
+### Windows integration
+
+- Use the native clipboard, Windows folder picker and default file associations.
+- Open files with another application, show items in Windows Explorer and open native Properties dialogs.
+- Access the classic Windows shell context menu (experimental).
+- Browse and filter the Windows Recycle Bin, inspect original locations and restore eligible items (experimental).
+- Create Windows shortcuts and open PowerShell in a selected folder; no commands are executed automatically.
+
+<table>
+<tr>
+<td width="50%"><a href="docs/screenshots/ZenExplorer-context-menu.png"><img src="docs/screenshots/ZenExplorer-context-menu.png" alt="Context-sensitive file management and Windows integration"></a></td>
+<td width="50%"><a href="docs/screenshots/ZenExplorer-recycle-polished.png"><img src="docs/screenshots/ZenExplorer-recycle-polished.png" alt="Browse deleted files and their original locations"></a></td>
+</tr>
+<tr><td><strong>File actions and shell integration</strong></td><td><strong>Windows Recycle Bin access</strong></td></tr>
+</table>
+
+### Browser integration and customization
+
+- Follow the browser's exposed theme colors, or choose light/dark mode and override accent, background, panel and text colors.
+- Customize display density, folder colors, corner style, image thumbnails, Windows file-type icons and selection checkboxes.
+- Use a collapsible navigation sidebar and an adaptive layout in narrow browser windows and Zen split view.
+- Choose manual, live-notification or periodic folder refresh. Changes made in another Explorer tab can invalidate the current listing without forced background polling.
+- Export and import settings and pinned folders; recent history is excluded from the backup.
+
+[Split-view screenshot](docs/screenshots/ZenExplorer-long-pins-split.png) · [Appearance settings](docs/screenshots/ZenExplorer-settings.png)
+
+All screenshots use a simulated filesystem.
 
 ## Performance
 
-Measured on one Windows machine using the v1.0.0 native acceptance suite (seven listing samples per scenario):
+Zen Explorer uses a small on-demand native helper rather than a permanent background service. Short-lived read-only connections reuse the helper for navigation, then close automatically. Write operations use isolated connections. Folder paging, lazy tree expansion and bounded previews limit unnecessary work.
 
-| Metric | Result |
-|---|---:|
-| Warm listing, 25 files | 3.31 ms |
-| Warm listing, 1,200 files | 8.71 ms |
-| Peak native helper working set | 35.64 MiB |
-| Windows automated stages | 9/9 passed |
+The following native helper measurements come from the v1.0.0 Windows acceptance run on one machine.
 
-These are native request timings, not end-to-end browser rendering or total browser RAM. Small same-volume transfer benchmarks are cache-sensitive. See [benchmark evidence and methodology](docs/benchmarks/README.md) and [testing and validation](docs/TESTING.md).
+| Benchmark | Cold request | Warm request |
+| --- | ---: | ---: |
+| Listing 25 files | 107.57 ms | 3.31 ms |
+| Listing 1,200 files | 112.14 ms | 8.71 ms |
 
-No persistent native service, separate indexer, local web server or mandatory third-party runtime. Read-only native connections close after short idle periods; mutations use isolated connections. Everything and 7-Zip are optional external installations.
+| Additional measurement | Result |
+| --- | ---: |
+| Peak helper working set | 35.64 MiB |
+| Ordinary copy, mean throughput | 275.94 MiB/s |
+| SHA-256 verified copy, mean throughput | 183.09 MiB/s |
+| Windows automated validation | 9/9 stages passed |
 
-## Installation (private development preview)
+Listing results are native request times, not total browser rendering latency. Copy tests used small 32 MiB same-volume files and are cache-sensitive; memory figures exclude the browser. v1.0.1 retains the native operation logic except its version constant, but has not been independently benchmarked here.
 
-Requirements: Windows, Windows .NET Framework 4.x compiler (4.8 recommended), Zen Browser. The manifest declares Firefox 128+; standard Firefox and other Windows configurations still require testing. No administrator access is required.
+[Raw benchmark data and methodology](docs/benchmarks/README.md) · [Testing and validation](docs/TESTING.md)
 
-1. Extract the matching release ZIP or clone this repository.
-2. Review the installer and native source, close existing Explorer tabs and finish transfers. Run `Install.cmd`.
-3. In Zen, open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, and choose `extension/manifest.json`.
-4. Click the extension toolbar icon or press `Alt+Shift+E`. Pin the tab if desired.
-5. Run `ReleaseCheck.cmd` on disposable test fixtures before using important data. Follow [manual checks](tests/FinalReleaseManual.md).
+## Installation
 
-Temporary loading is required after browser restart. An unsigned XPI is not a permanent installation solution. Do not disable browser signature verification. See [installation and update guide](docs/INSTALLATION.md).
+> **Private development preview (v1.0.1).** This release is unsigned. Permanent installation and public distribution are pending Mozilla review, licensing and compatibility checks.
+
+### Requirements
+
+- Windows with the .NET Framework 4.x C# compiler (4.8 recommended).
+- Zen Browser. The manifest declares Firefox 128+ compatibility; standard Firefox still requires dedicated acceptance testing.
+- Optional: [Everything](https://www.voidtools.com/) and its ES command-line utility for indexed search; [7-Zip](https://www.7-zip.org/) for additional archive operations.
+
+### Getting started
+
+1. Download the matching archive from [Releases](../../releases) or clone this repository.
+2. Review the native source and installer. Close existing Explorer tabs and finish active transfers, then run `Install.cmd` to install the current-user Windows companion.
+3. Open `about:debugging#/runtime/this-firefox` in Zen and select **Load Temporary Add-on**.
+4. Choose `extension/manifest.json`.
+5. Click the extension toolbar icon or press `Alt+Shift+E` to open Zen Explorer.
+
+No administrator access is required. The temporary extension must be loaded again after restarting the browser. Keep the extension and helper versions matched, and do not disable signature verification.
+
+Run `ReleaseCheck.cmd` on disposable test fixtures before working with important files. See the [installation, upgrade and removal guide](docs/INSTALLATION.md) for details.
+
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| Alt+Shift+E | Open Zen Explorer |
+| Alt+Left / Alt+Right | Back / forward |
+| Alt+Up | Parent folder |
+| Ctrl+B | Toggle navigation |
+| F5 | Refresh |
+| Ctrl+X / Ctrl+C / Ctrl+V | Cut / copy / paste |
+| Ctrl+Shift+C | Copy selected paths as text |
+| Ctrl+A | Select current page |
+| F2 | Rename / batch rename where available |
+| Delete | Recycle selected items |
+| Ctrl+Z / Ctrl+Y | Undo / redo eligible operations |
+| Space | Details and preview |
+| Alt+Enter | Windows Properties |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  A[Zen / Firefox extension] <-->|Native messaging| B[Windows C# companion]
+  A[Zen / Firefox WebExtension] <-->|Native messaging| B[On-demand C# companion]
   B --> C[Windows filesystem and shell]
-  B -. optional .-> D[Everything / 7-Zip]
+  B -. optional .-> D[Everything ES]
+  B -. optional .-> E[7-Zip]
 ```
 
-- `extension/` — JavaScript, HTML, CSS and WebExtension manifest.
-- `native/` — C# helper with Windows integration.
-- `tests/` — native smoke tests, benchmarks and simulated UI tests.
-- `docs/` — installation, development, testing, signing, benchmarks and synthetic screenshots.
+The frontend is vanilla JavaScript, HTML and CSS, with no frontend build step. The C# companion handles filesystem operations and native Windows integration under the current user's privileges. No local HTTP server is required.
 
-## Privacy and security
+| Directory | Contents |
+| --- | --- |
+| `extension/` | WebExtension UI, background script, styles and manifest |
+| `native/` | Windows companion source |
+| `tests/` | Native smoke tests, benchmarks, simulated UI tests and manual acceptance |
+| `docs/` | Installation, development, testing, signing and benchmark evidence |
 
-The extension and helper implement no telemetry, advertising or remote upload service. Native messaging exchanges user-selected local file data, paths, metadata and clipboard information with the companion. Windows and other applications may have their own network behavior. See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md). Filesystem access is powerful: test with disposable data and keep independent backups.
+## Privacy, safety and limitations
 
-## Development and release
+The extension and companion implement no telemetry, advertisements or remote file upload service. Native messaging exchanges local file paths, contents, metadata and clipboard information with the installed companion. Windows and other applications may have their own network behavior.
 
-See [development instructions](docs/DEVELOPMENT.md), [changelog](CHANGELOG.md) and [signing guide](docs/SIGNING.md). The current code is preserved from the v1.0.1 source release; GitHub CI is newly configured and its results are not yet established. Report ordinary bugs using the issue tracker; use the private contact channel for security issues.
+Filesystem access is powerful. Transfers, conflict handling, staged writes and eligible undo operations reduce risk, but cannot replace independent backups.
 
-## Licensing
+Current limitations:
 
-Private preview. No public redistribution license has been selected yet. The maintainer must approve a license and review third-party notices before making the repository public.
+- Regular filesystem items on supported absolute Windows drive paths; UNC/network namespace paths and virtual shell items are not supported.
+- Native outbound drag-and-drop and folder drag-in are not supported. Use the Windows clipboard instead.
+- Active cancellation of cross-drive folder moves and cross-drive move undo are not supported.
+- Undo is operation-specific; recycling or restoring an item is not a general-purpose backup mechanism.
+- Native classic context menus, shell thumbnails and eligible Recycle Bin restoration depend on Windows behavior.
+- Archive, search and preview limits apply; Office previews do not reproduce original layouts.
+
+See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
+
+## Development and validation
+
+- [Development guide](docs/DEVELOPMENT.md)
+- [Testing and validation](docs/TESTING.md)
+- [Manual Windows acceptance](tests/FinalReleaseManual.md)
+- [Changelog](CHANGELOG.md)
+- [Signing guide](docs/SIGNING.md)
+- [Contributing](CONTRIBUTING.md)
+
+v1.0.0 passed all nine native Windows acceptance stages. v1.0.1 passed the simulated frontend regression suite and still awaits matching Windows and real-browser acceptance. GitHub Actions performs static source checks, not full Windows or browser integration tests.
+
+## License and project status
+
+Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. This repository is a private preview; no public redistribution license has been selected yet. Public distribution requires maintainer approval, third-party licensing review and Mozilla signing.
