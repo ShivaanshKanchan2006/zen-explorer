@@ -1,10 +1,17 @@
 # Changelog
 
+## 1.1.0 — private distribution candidate
+- Protocol 1 / core-v1 compatibility, independent of matching build versions.
+- Guided companion setup and reconnect; no automatic downloads.
+- Precompiled per-user installer source, repair and uninstall checks, CI and release packaging.
+- Updated original folder icon and release readiness checklist.
+- Requires new Windows and real-browser acceptance.
+
 ## 1.0.1 — private release candidate
 - Fixed overly wide dialogs; added task-specific widths and responsive wrapping.
 - Improved destination shortcuts, Recycle Bin layout and action sizing; shortened repetitive descriptions while retaining safety warnings.
 - Preserved long-path fixes and native operations; synchronized the helper version.
-- Simulated frontend regressions passed. Matching Windows acceptance and signing remain pending.
+- Simulated frontend regressions and all nine native Windows stages passed. Signing and real-browser acceptance remain pending.
 
 ## 1.0.0
 - Corrected pinned/recent folder and history overflow, case-insensitive path history, unpin refresh, breadcrumb visibility and narrow layouts.

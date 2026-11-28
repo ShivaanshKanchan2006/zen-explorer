@@ -4,7 +4,7 @@
 
 Zen Explorer brings local file management into Zen Browser through a Firefox WebExtension and a lightweight Windows companion. Browse your drives, organize files, search your computer, inspect documents, manage archives and verify file integrity without constantly switching to Windows Explorer.
 
-![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
+![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
 
 ![Zen Explorer workspace with file browser and details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -14,6 +14,7 @@ Zen Explorer brings local file management into Zen Browser through a Firefox Web
 - **Real filesystem operations:** Work with local Windows files through a native companion, rather than a read-only browser directory viewer.
 - **Integrated utilities:** Search, archive, preview, compare and verify files without installing a separate application for every task.
 - **Local-first design:** No telemetry, cloud storage requirement, resident helper service or additional filesystem indexer.
+- **Guided setup:** A missing or incompatible companion opens a focused setup screen with a release link and connection retry. No automatic downloads or updater service.
 
 ## Features
 
@@ -114,43 +115,43 @@ All screenshots use a simulated filesystem.
 
 Zen Explorer uses a small on-demand native helper rather than a permanent background service. Short-lived read-only connections reuse the helper for navigation, then close automatically. Write operations use isolated connections. Folder paging, lazy tree expansion and bounded previews limit unnecessary work.
 
-The following native helper measurements come from the v1.0.0 Windows acceptance run on one machine.
+The following native helper measurements come from the v1.0.1 Windows acceptance run on one machine.
 
 | Benchmark | Cold request | Warm request |
 | --- | ---: | ---: |
-| Listing 25 files | 107.57 ms | 3.31 ms |
-| Listing 1,200 files | 112.14 ms | 8.71 ms |
+| Listing 25 files | 107.71 ms | 4.43 ms |
+| Listing 1,200 files | 116.29 ms | 8.36 ms |
 
 | Additional measurement | Result |
 | --- | ---: |
-| Peak helper working set | 35.64 MiB |
-| Ordinary copy, mean throughput | 275.94 MiB/s |
-| SHA-256 verified copy, mean throughput | 183.09 MiB/s |
+| Peak helper working set | 35.61 MiB |
+| Ordinary copy, mean throughput | 270.44 MiB/s |
+| SHA-256 verified copy, mean throughput | 175.84 MiB/s |
 | Windows automated validation | 9/9 stages passed |
 
-Listing results are native request times, not total browser rendering latency. Copy tests used small 32 MiB same-volume files and are cache-sensitive; memory figures exclude the browser. v1.0.1 retains the native operation logic except its version constant, but has not been independently benchmarked here.
+Listing results are native request times, not total browser rendering latency. Copy tests used small 32 MiB same-volume files and are cache-sensitive; memory figures exclude the browser. v1.1.0 changes the protocol and distribution paths and has not yet been benchmarked on Windows.
 
 [Raw benchmark data and methodology](docs/benchmarks/README.md) · [Testing and validation](docs/TESTING.md)
 
 ## Installation
 
-> **Private development preview (v1.0.1).** This release is unsigned. Permanent installation and public distribution are pending Mozilla review, licensing and compatibility checks.
+> **Private development candidate (v1.1.0).** This release is unsigned. Permanent installation and public distribution are pending Mozilla review, licensing and compatibility checks.
 
 ### Requirements
 
-- Windows with the .NET Framework 4.x C# compiler (4.8 recommended).
+- Windows with .NET Framework 4.8 recommended. The precompiled companion installer requires no C# compiler; source installation still does.
 - Zen Browser. The manifest declares Firefox 128+ compatibility; standard Firefox still requires dedicated acceptance testing.
 - Optional: [Everything](https://www.voidtools.com/) and its ES command-line utility for indexed search; [7-Zip](https://www.7-zip.org/) for additional archive operations.
 
 ### Getting started
 
 1. Download the matching archive from [Releases](../../releases) or clone this repository.
-2. Review the native source and installer. Close existing Explorer tabs and finish active transfers, then run `Install.cmd` to install the current-user Windows companion.
+2. Review the native source and installer. Close existing Explorer tabs and finish active transfers. Once the candidate CI build is verified, use the precompiled `ZenExplorer-Companion-v1.1.0.exe`; for source installation use `Install.cmd`.
 3. Open `about:debugging#/runtime/this-firefox` in Zen and select **Load Temporary Add-on**.
 4. Choose `extension/manifest.json`.
 5. Click the extension toolbar icon or press `Alt+Shift+E` to open Zen Explorer.
 
-No administrator access is required. The temporary extension must be loaded again after restarting the browser. Keep the extension and helper versions matched, and do not disable signature verification.
+No administrator access is required. The temporary extension must be loaded again after restarting the browser. The companion must implement protocol 1 / `core-v1`; v1.0.1 helpers need a one-time upgrade. Later compatible builds need not match the extension version. Do not disable signature verification. See [protocol compatibility](docs/PROTOCOL.md).
 
 Run `ReleaseCheck.cmd` on disposable test fixtures before working with important files. See the [installation, upgrade and removal guide](docs/INSTALLATION.md) for details.
 
@@ -190,6 +191,7 @@ The frontend is vanilla JavaScript, HTML and CSS, with no frontend build step. T
 | `native/` | Windows companion source |
 | `tests/` | Native smoke tests, benchmarks, simulated UI tests and manual acceptance |
 | `docs/` | Installation, development, testing, signing and benchmark evidence |
+| `installer/` | Companion build, per-user installer and reproducible source/XPI packaging |
 
 ## Privacy, safety and limitations
 
@@ -217,7 +219,7 @@ See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
 - [Signing guide](docs/SIGNING.md)
 - [Contributing](CONTRIBUTING.md)
 
-v1.0.0 passed all nine native Windows acceptance stages. v1.0.1 passed the simulated frontend regression suite and still awaits matching Windows and real-browser acceptance. GitHub Actions performs static source checks, not full Windows or browser integration tests.
+v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed local mocked UI, layout, dialog and setup checks; Windows native compilation, installer acceptance and real-browser integration remain pending. GitHub Actions now defines Windows and mocked UI checks plus candidate packaging. See [release readiness](docs/RELEASE-READINESS.md).
 
 ## License and project status
 

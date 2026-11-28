@@ -34,3 +34,6 @@ ReleaseCheck*.zip
 *.dmp
 .DS_Store
 Thumbs.db
+
+# Build outputs
+/dist/

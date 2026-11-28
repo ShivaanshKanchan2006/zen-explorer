@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Zen Explorer",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A local-first Windows file explorer inside Zen.",
   "browser_specific_settings": {
     "gecko": {

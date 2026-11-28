@@ -4,11 +4,11 @@ No frontend compilation is required. The extension-only XPI is a ZIP of files di
 
 - Use Node.js for JavaScript syntax checks (`node --check extension/explorer.js`).
 - Use Python 3 to run `python tests/repository_check.py` for static source checks.
-- UI harness: Linux, Python Playwright and system Chromium at `/usr/bin/chromium`. Run `python tests/ui_smoke.py`, `python tests/layout_smoke.py`, `python tests/dialog_layout_smoke.py`. These use mocks, not the real Windows filesystem.
+- UI harness: Linux, Python Playwright and system Chromium at `/usr/bin/chromium` or Playwright-managed Chromium. Run `python tests/ui_smoke.py`, `python tests/layout_smoke.py`, `python tests/dialog_layout_smoke.py`. These use mocks, not the real Windows filesystem.
 - Native acceptance: on Windows, install the matching helper with `Install.cmd`, then `ReleaseCheck.cmd`. The generated report contains local environment information; review before sharing. Test only on disposable data.
 - `tests/PackageCheck.py` checks the complete release ZIP and its embedded XPI source parity. It takes the ZIP path as argument.
 
-CI in this private import runs source checks only. It cannot establish Windows native behavior or browser integration. Changes to protocol, installer or filesystem logic require native regression testing; changes to UI require simulated and actual-browser checks. Preserve extension ID and version consistency. No credentials or real user data belong in the repository.
+v1.1.0 CI is configured for static source checks, mocked Chromium UI, Windows native compilation/installer/repair/uninstall and disposable native checks. CI must succeed before candidate release; it cannot establish actual Zen/Firefox integration. Run `installer/Build-Companion.ps1 -Setup` on Windows with Inno Setup 6 to build an unsigned installer; `python installer/package.py` creates source/XPI/checksums. Draft release automation requires a matching existing tag, main, a private repo and explicit dispatch. Changes to protocol, installer or filesystem logic require native regression testing; changes to UI require simulated and actual-browser checks. Preserve extension ID and version consistency. No credentials or real user data belong in the repository.
 
 ## Distribution readiness
 

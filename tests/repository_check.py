@@ -14,4 +14,8 @@ for p in (root/'tests').glob('*.py'):
     ast.parse(p.read_text(encoding='utf-8-sig'), filename=str(p))
 for p in ('README.md', 'PRIVACY.md', 'SECURITY.md', 'CHANGELOG.md', 'docs/SIGNING.md', 'docs/TESTING.md', 'Install.cmd', 'Install.ps1', 'ReleaseCheck.cmd'):
     assert (root/p).is_file(), p
+assert 'const int ProtocolVersion=1;' in (root/'native/Host.cs').read_text()
+assert "PROTOCOL_VERSION=1, CAPABILITY_PROFILE='core-v1'" in (root/'extension/explorer.js').read_text()
+for p in ('installer/Build-Companion.ps1','installer/Companion.iss','installer/package.py','tests/setup_smoke.py'):
+    assert (root/p).is_file(), p
 print(f'PASS: v{v} manifest, source version agreement, test syntax and repository documents')

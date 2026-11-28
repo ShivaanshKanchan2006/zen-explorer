@@ -1,4 +1,5 @@
 # Installs only the local native messaging helper for the current Windows user.
+param([string]$PrebuiltHost,[string]$PrebuiltSha256)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $expectedVersion = (Get-Content -LiteralPath (Join-Path $root 'extension\manifest.json') -Raw | ConvertFrom-Json).version
@@ -8,7 +9,7 @@ New-Item -ItemType Directory -Force -Path $dest | Out-Null
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 if (!(Test-Path (Join-Path $framework 'csc.exe'))) { $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319' }
 $csc = Join-Path $framework 'csc.exe'
-if (!(Test-Path $csc)) { throw 'The Windows .NET Framework 4.x C# compiler was not found. Enable/install .NET Framework 4.8 and retry.' }
+if (!$PrebuiltHost -and !(Test-Path $csc)) { throw 'The Windows .NET Framework 4.x C# compiler was not found. Enable/install .NET Framework 4.8 and retry.' }
 $source = Join-Path $root 'native\Host.cs'
 $exe = Join-Path $dest 'ZenExplorerHost.exe'
 $refs = @('System.Web.Extensions.dll','Microsoft.VisualBasic.dll','System.Windows.Forms.dll','System.Drawing.dll','System.Core.dll','System.Xml.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll') | ForEach-Object { '/reference:' + (Join-Path $framework $_) }
@@ -26,8 +27,15 @@ $registryBefore = @()
 $registryTouched = $false; $exeChanged = $false; $manifestChanged = $false
 $committed = $false; $rollbackFailed = $false
 try {
- & $csc /nologo /target:exe /optimize+ /platform:anycpu /codepage:65001 "/out:$tempExe" @refs $source
- if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $tempExe)) { throw 'Native helper compilation failed. Previous helper was not replaced.' }
+ if ($PrebuiltHost) {
+  if ($PrebuiltSha256 -notmatch '^[a-fA-F0-9]{64}$') { throw 'A valid expected SHA-256 is required for a prebuilt companion.' }
+  if ((Get-FileHash -LiteralPath $PrebuiltHost -Algorithm SHA256).Hash -ne $PrebuiltSha256) { throw 'Prebuilt companion checksum mismatch.' }
+  [IO.File]::Copy($PrebuiltHost,$tempExe,$false)
+  if ((Get-FileHash -LiteralPath $tempExe -Algorithm SHA256).Hash -ne $PrebuiltSha256) { throw 'Staged companion checksum mismatch.' }
+ } else {
+  & $csc /nologo /target:exe /optimize+ /platform:anycpu /codepage:65001 "/out:$tempExe" @refs $source
+  if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $tempExe)) { throw 'Native helper compilation failed. Previous helper was not replaced.' }
+ }
  $actualVersion = (& $tempExe --version | Out-String).Trim()
  if ($LASTEXITCODE -ne 0 -or $actualVersion -ne $expectedVersion) { throw "Built helper version mismatch ($actualVersion vs $expectedVersion). Previous helper was not replaced." }
  $payload = @{name='com.zenexplorer.local';description='Zen Explorer local Windows helper';path=$exe;type='stdio';allowed_extensions=@('zen-explorer@local.dev')} | ConvertTo-Json -Depth 4
@@ -81,6 +89,5 @@ try {
  if ($committed) { foreach ($p in @($backupExe,$backupManifest)) { if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue } } }
 }
 Write-Host "Native helper $expectedVersion installed. No service or scheduled task was created." -ForegroundColor Green
-Write-Host 'In Zen, open about:debugging#/runtime/this-firefox, click Load Temporary Add-on, and select:'
-Write-Host (Join-Path $root 'extension\manifest.json')
+if (!$PrebuiltHost) { Write-Host 'In Zen, open about:debugging#/runtime/this-firefox, click Load Temporary Add-on, and select:'; Write-Host (Join-Path $root 'extension\manifest.json') } else { Write-Host 'Return to Zen Explorer and check the connection.' }
 Write-Host 'Optional: put official Everything es.exe in:' $dest
