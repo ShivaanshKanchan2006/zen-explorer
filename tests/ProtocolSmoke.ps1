@@ -38,7 +38,7 @@ foreach ($case in @(
  @{Text='{"op":"home","protocolVersion":1,"capabilityProfile":"core-v1"}';Valid=$false})) {
  $p=Start-TestHost
  try { Send-TestFrame $p (Encode $case.Text);$p.StandardInput.Close();$r=Read-TestFrame $p 15
-  if ($r.ok -ne $case.Valid) { throw 'Protocol negotiation result was incorrect.' }
+  if ($r.ok -ne $case.Valid) { throw ('Protocol negotiation failed for {0}; expected ok={1}, response ok={2}, error={3}' -f $case.Text,$case.Valid,$r.ok,$r.error) }
   if ($case.Valid -and ($r.data.protocolVersion -ne 1 -or $r.data.capabilityProfile -ne 'core-v1')) { throw 'Protocol contract missing.' }
  } finally { Close-TestHost $p }
 }
