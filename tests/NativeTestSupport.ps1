@@ -1,5 +1,8 @@
 # Shared helpers for DISPOSABLE test fixtures and read-only benchmarks only.
 # Never use this watchdog to kill real file transfers or unrelated helper processes.
+# Process.StandardInput uses Console.InputEncoding in .NET Framework. A UTF-8 BOM
+# before the binary length prefix corrupts native messaging on some CI shells.
+[Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false)
 function Read-TestBytes([IO.Stream]$Stream, [int]$Count, [Diagnostics.Stopwatch]$Clock, [int]$TimeoutMs) {
  $buffer = New-Object byte[] $Count
  $offset=0
