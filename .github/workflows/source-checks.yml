@@ -57,6 +57,16 @@ jobs:
           if ($run.ExitCode -ne 0) { throw 'Repair failed.' }
       - name: Native disposable acceptance tests
         run: .\tests\ReleaseCheck.ps1 -Runs 3
+      - name: Standard Firefox with real native companion
+        env:
+          ZEN_FIREFOX_TEST: '1'
+        run: |
+          python installer/package.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install selenium==4.54.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/firefox_native_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate uninstall on the isolated runner
         run: |
           $ErrorActionPreference='Stop'

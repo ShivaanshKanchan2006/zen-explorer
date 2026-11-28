@@ -2,7 +2,7 @@
 
 ## v1.1.0 — private candidate
 
-Mocked UI, layout, dialog and setup tests passed locally. CI is configured for Windows installer/repair/uninstall and native validation; no result is claimed until the workflow succeeds. New release acceptance is required.
+[CI run #8](../../actions/runs/46193884556) passed mocked UI/layout/setup, Windows companion and installer compilation, installation/repair, all native checks, uninstallation and asset packaging at commit `e1f063a`. Subsequent changes add a standard Firefox + actual companion smoke test and private-window restriction; the new revision requires its own green run. Manual Zen and signed-installation acceptance remain required.
 
 ## v1.0.1 — simulated UI acceptance
 

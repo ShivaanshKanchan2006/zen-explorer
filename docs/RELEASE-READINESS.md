@@ -2,10 +2,10 @@
 
 ## Established evidence
 - v1.0.1 passed all nine native Windows stages in the supplied local report; six sanitized numeric CSVs are in `benchmarks/v1.0.1/`. Raw logs/environment information are excluded.
-- v1.1.0 changes protocol, installer and onboarding; it needs its own acceptance. Simulated UI tests do not establish actual Firefox/Zen or Windows behavior.
+- v1.1.0 CI run #8 passed the mocked UI and Windows native/installer/package checks at commit `e1f063a`. A subsequent revision adds real Firefox integration coverage and disables private-window use. Final acceptance still requires a green run for the exact candidate, manual Zen checks and signed installation.
 
 ## Before any public release
-- GitHub Actions: green source, simulated UI, Windows compile, precompiled setup/repair/uninstall, native tests and package verification. Inspect output and download the exact candidate assets. Installer is not Authenticode-signed; disclose SmartScreen risk, never ask users to bypass security warnings. Obtain a signing identity if needed.
+- GitHub Actions: green source, simulated UI, Windows compile, precompiled setup/repair/uninstall, native tests, real Firefox smoke and package verification. Inspect output and download the exact candidate assets. Installer is not Authenticode-signed; disclose SmartScreen risk, never ask users to bypass security warnings. Obtain a signing identity if needed.
 - Real Windows: install cleanly in a separate test account or VM, upgrade from v1.0.1, verify setup retry, rollback, uninstallation and optional integrations; repeat ReleaseCheck. Test standard Firefox and Zen, actual shell menu, clipboard, cross-drive moves, Recycle Bin, theme and split view with disposable fixtures.
 - Review native path/reparse safety, races, archive handling, helper registration, installer update and uninstall behavior. Existing safeguards are not a full independent security audit.
 - Confirm original ownership and third-party asset/dependency notices; owner approval of a redistribution license is mandatory. MIT is proposed, not yet granted. Review Git history, release artifacts and commit email metadata before changing visibility.

@@ -35,5 +35,6 @@
       "description": "Open Zen Explorer"
     }
   },
-  "content_security_policy": "script-src 'self'; object-src 'none'; connect-src 'none'"
+  "content_security_policy": "script-src 'self'; object-src 'none'; connect-src 'none'",
+  "incognito": "not_allowed"
 }
