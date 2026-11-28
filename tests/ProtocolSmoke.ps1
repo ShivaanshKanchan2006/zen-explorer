@@ -8,12 +8,14 @@ function Start-TestHost {
  $psi.FileName=$exe;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
  return [Diagnostics.Process]::Start($psi)
 }
-function Send-TestFrame([Diagnostics.Process]$Process,[byte[]]$Bytes,[int]$Declared=$Bytes.Length) {
- $s=$Process.StandardInput.BaseStream;$head=[BitConverter]::GetBytes($Declared)
+function Send-TestFrame([Diagnostics.Process]$Process,[byte[]]$Bytes,[int]$Declared) {
+ if (!$PSBoundParameters.ContainsKey('Declared')) { $Declared=[int]$Bytes.Length }
+ $s=$Process.StandardInput.BaseStream;$head=[BitConverter]::GetBytes([int]$Declared)
  $s.Write($head,0,4);$s.Write($Bytes,0,$Bytes.Length);$s.Flush()
 }
 function Encode([string]$Text){ return ,([Text.Encoding]::UTF8.GetBytes($Text)) }
-function Assert-Rejected([string]$Name,[byte[]]$Bytes,[int]$Declared=$Bytes.Length) {
+function Assert-Rejected([string]$Name,[byte[]]$Bytes,[int]$Declared) {
+ if (!$PSBoundParameters.ContainsKey('Declared')) { $Declared=[int]$Bytes.Length }
  $p=Start-TestHost
  try { Send-TestFrame $p $Bytes $Declared; $p.StandardInput.Close(); $r=Read-TestFrame $p 15; if ($r.ok -ne $false) { throw "$Name was not rejected." }; Write-Host "PASS: $Name" }
  finally { Close-TestHost $p }
