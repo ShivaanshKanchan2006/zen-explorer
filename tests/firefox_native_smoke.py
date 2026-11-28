@@ -11,6 +11,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 ROOT = Path(__file__).resolve().parents[1]
 ID = "zen-explorer@local.dev"
@@ -53,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="zen-firefox-test-") as directory:
         wait.until(lambda d: "Zen Explorer Firefox fixture" in d.find_element(By.ID, "previewBody").text)
         driver.find_element(By.ID, "closePreview").click()
         driver.find_element(By.ID, "newFolder").click()
-        wait.until(lambda d: d.find_element(By.XPATH, "//*[@id='menu']//*[normalize-space(text())='New empty file…']").is_displayed()).click()
+        wait.until(EC.element_to_be_clickable((By.XPATH, "//*[@id='menu']//*[normalize-space(text())='New empty file…']"))).click()
         inp = wait.until(lambda d: d.find_element(By.ID, "dialogInput") if d.find_element(By.ID, "dialogInput").is_displayed() else False)
         inp.clear()
         inp.send_keys("created.txt")
