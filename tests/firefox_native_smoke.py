@@ -24,6 +24,9 @@ gecko_dir = os.environ.get("GECKOWEBDRIVER")
 gecko = str(Path(gecko_dir) / "geckodriver.exe") if gecko_dir else shutil.which("geckodriver")
 assert gecko and Path(gecko).is_file(), "GeckoDriver not found"
 options = Options()
+if os.environ.get("ZEN_TEST_BROWSER_BINARY"):
+    options.binary_location = os.environ["ZEN_TEST_BROWSER_BINARY"]
+    print("Experimental Zen browser smoke", flush=True)
 options.add_argument("-headless")
 options.set_preference("browser.shell.checkDefaultBrowser", False)
 # System-access automation is confined to this temporary test profile and local driver.
@@ -72,6 +75,6 @@ with tempfile.TemporaryDirectory(prefix="zen-firefox-test-") as directory:
         wait.until(lambda d: row("renamed.txt").is_displayed())
         assert (fixture / "sample.txt").read_text(encoding="utf-8") == "Zen Explorer Firefox fixture"
         assert not driver.find_element(By.ID, "error").is_displayed()
-        print("PASS: Firefox temporary extension, real native messaging, listing, text preview, creation, rename, private-window restriction")
+        print("PASS: " + ("Zen" if os.environ.get("ZEN_TEST_BROWSER_BINARY") else "Firefox") + " temporary extension, real native messaging, listing, text preview, creation, rename, private-window restriction")
     finally:
         driver.quit()

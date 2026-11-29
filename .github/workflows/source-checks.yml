@@ -55,8 +55,39 @@ jobs:
           # A second installation exercises the repair/replacement path.
           $run=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           if ($run.ExitCode -ne 0) { throw 'Repair failed.' }
+      - name: Check out known v1.0.1 baseline for upgrade
+        uses: actions/checkout@v4
+        with:
+          ref: 16e0729996966152caf7cb5507317114e3703e03
+          path: baseline-v1.0.1
+          persist-credentials: false
+      - name: Verify v1.0.1 to v1.1.0 upgrade
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:LOCALAPPDATA 'ZenExplorer'
+          $uninstall=Get-ChildItem -LiteralPath $dir -Filter 'unins*.exe' | Select-Object -First 1
+          if (!$uninstall) { throw 'Clean setup uninstaller missing.' }
+          $run=Start-Process -FilePath $uninstall.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw 'Clean setup uninstall failed.' }
+          & .\baseline-v1.0.1\Install.ps1
+          $hostPath=Join-Path $dir 'ZenExplorerHost.exe'
+          if ((& $hostPath --version | Out-String).Trim() -ne '1.0.1') { throw 'Baseline install mismatch.' }
+          $marker=Join-Path $dir 'es.exe'
+          if (Test-Path -LiteralPath $marker) { throw 'Unexpected ES binary.' }
+          [IO.File]::WriteAllText($marker,'disposable upgrade marker')
+          try {
+            $version=(Get-Content extension\manifest.json -Raw | ConvertFrom-Json).version
+            $setup=(Resolve-Path "dist\ZenExplorer-Companion-v$version.exe").Path
+            $run=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+            if ($run.ExitCode -ne 0 -or ((& $hostPath --version | Out-String).Trim() -ne $version)) { throw 'Upgrade failed.' }
+            if ((Get-FileHash -LiteralPath $hostPath).Hash -ne (Get-FileHash dist\ZenExplorerHost.exe).Hash) { throw 'Upgrade hash mismatch.' }
+            if ([IO.File]::ReadAllText($marker) -ne 'disposable upgrade marker') { throw 'Upgrade modified optional integration.' }
+            Write-Host 'PASS: clean uninstall, v1.0.1 install, v1.1.0 upgrade, hash and ES preservation.'
+          } finally { if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker } }
       - name: Native disposable acceptance tests
         run: .\tests\ReleaseCheck.ps1 -Runs 3
+      - name: Extra native clipboard and cross-volume acceptance
+        run: .\tests\ExtraWindowsAcceptance.ps1
       - name: Standard Firefox with real native companion
         env:
           ZEN_FIREFOX_TEST: '1'
@@ -67,6 +98,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tests/firefox_native_smoke.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Experimental official Zen browser native smoke
+        id: zen_smoke
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          ZEN_FIREFOX_TEST: '1'
+        run: |
+          $ErrorActionPreference='Stop'
+          $setup=Join-Path $env:RUNNER_TEMP 'zen-browser-1.25b.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/zen-browser/desktop/releases/download/1.25b/zen.installer.exe' -OutFile $setup
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0807cb6f59860b8f827d49848b406e5b874116fa95985848bef8a4e8ad948732') { throw 'Zen installer hash mismatch.' }
+          $p=Start-Process -FilePath $setup -ArgumentList '/S' -PassThru
+          if (!$p.WaitForExit(120000)) { $p.Kill(); throw 'Zen installer timed out.' }
+          if ($p.ExitCode -ne 0) { throw "Zen installation failed: $($p.ExitCode)" }
+          $locations=@("$env:LOCALAPPDATA\Zen Browser\zen.exe","$env:ProgramFiles\Zen Browser\zen.exe","$env:LOCALAPPDATA\Programs\Zen Browser\zen.exe")
+          $zen=$locations|Where-Object {Test-Path -LiteralPath $_}|Select-Object -First 1
+          if (!$zen) { throw 'Zen binary not found after official installer.' }
+          $env:ZEN_TEST_BROWSER_BINARY=$zen
+          python tests/firefox_native_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record experimental Zen outcome
+        if: always()
+        env:
+          ZEN_OUTCOME: ${{ steps.zen_smoke.outcome }}
+        run: |
+          "Experimental Zen smoke outcome: $env:ZEN_OUTCOME" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          if ($env:ZEN_OUTCOME -ne 'success') { Write-Warning 'Zen automation did not pass; manual Zen desktop acceptance required.' }
       - name: Validate uninstall on the isolated runner
         run: |
           $ErrorActionPreference='Stop'
