@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       create_draft:
-        description: Create a private draft prerelease for an existing matching version tag
+        description: Create a draft prerelease for an existing matching version tag (never publishes)
         type: boolean
         default: false
 permissions:
@@ -101,7 +101,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   draft:
-    if: github.event_name == 'workflow_dispatch' && inputs.create_draft && github.ref == 'refs/heads/main' && github.event.repository.private
+    if: github.event_name == 'workflow_dispatch' && inputs.create_draft && github.ref == 'refs/heads/main'
     needs: [ui, windows]
     runs-on: ubuntu-latest
     permissions:
@@ -119,9 +119,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh repo view "$GITHUB_REPOSITORY" --json visibility --jq .visibility)" = PRIVATE
           version=$(python3 -c 'import json;print(json.load(open("extension/manifest.json"))["version"])')
           tag=v$version
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          gh release create "$tag" dist/* --verify-tag --draft --prerelease --title "Zen Explorer $tag — private candidate" --notes "Unsigned development candidate. Windows runner and mocked UI checks passed; manual Windows/browser acceptance and Mozilla signing remain required."
+          gh release create "$tag" dist/* --verify-tag --draft --prerelease --title "Zen Explorer $tag — release candidate" --notes "Draft prerelease only. Windows runner and UI checks passed. Verify manual Windows/Zen acceptance, licensing and AMO signing before publication. The XPI is unsigned; never bypass browser signing enforcement. The companion installer is not Authenticode-signed."

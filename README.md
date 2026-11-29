@@ -4,7 +4,7 @@
 
 Zen Explorer brings local file management into Zen Browser through a Firefox WebExtension and a lightweight Windows companion. Browse your drives, organize files, search your computer, inspect documents, manage archives and verify file integrity without constantly switching to Windows Explorer.
 
-![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
+![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) ![Release candidate](https://img.shields.io/badge/status-release%20candidate-orange)
 
 ![Zen Explorer workspace with file browser and details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -135,7 +135,11 @@ Listing results are native request times, not total browser rendering latency. C
 
 ## Installation
 
-> **Private development candidate (v1.1.0).** This release is unsigned. Permanent installation and public distribution are pending Mozilla review, licensing and compatibility checks.
+> **Public source candidate (v1.1.0).** Submitted to Mozilla Add-ons for review by the maintainer. Approval and signed installation have not been verified. Use disposable files for testing. A production companion download is not yet published.
+
+- [Exact submitted candidate source](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/207ccede24a5929db21d9774ff8904ab23723445)
+- [Candidate CI run #12 and temporary build artifact](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46298121356)
+- [Report an issue](../../issues) · [Release status](docs/RELEASE-READINESS.md)
 
 ### Requirements
 
@@ -145,7 +149,7 @@ Listing results are native request times, not total browser rendering latency. C
 
 ### Getting started
 
-1. Download the matching archive from [Releases](../../releases) or clone this repository.
+1. For v1.1.0 testing, download the source archive from the exact candidate commit linked above, or clone the repository and check out that commit. The GitHub Actions artifact is temporary and may require a GitHub account; a permanent release is not yet available.
 2. Review the native source and installer. Close existing Explorer tabs and finish active transfers. Once the candidate CI build is verified, use the precompiled `ZenExplorer-Companion-v1.1.0.exe`; for source installation use `Install.cmd`.
 3. Open `about:debugging#/runtime/this-firefox` in Zen and select **Load Temporary Add-on**.
 4. Choose `extension/manifest.json`.
@@ -219,8 +223,8 @@ See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
 - [Signing guide](docs/SIGNING.md)
 - [Contributing](CONTRIBUTING.md)
 
-v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). CI run #11 also passed the license and package checks. This data-declaration revision requires a new CI run. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
+v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). [CI run #12](../../actions/runs/46298121356) also passed for the submitted data-declaration revision, including native integration and package checks. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
 
 ## License and project status
 
-Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. MIT is the maintainer-approved license for original Zen Explorer contributions, subject to final provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). This repository remains a private preview; public distribution and Mozilla signing are not yet authorized.
+Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. MIT is the maintainer-approved license for original Zen Explorer contributions, subject to final provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The source repository is public. Mozilla review, manual acceptance and production binary publication remain pending.
