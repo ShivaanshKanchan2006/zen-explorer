@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0">Download companion</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
@@ -27,7 +28,7 @@ Zen Explorer is a Windows file manager integrated into Zen Browser and compatibl
 **Local-first. No cloud account, telemetry, remote file-upload service or permanent background helper required.** Zen Explorer is an independent project, not affiliated with Zen Browser, Mozilla or Microsoft.
 
 > [!NOTE]
-> **Release status:** v1.1.0 source is public and the extension has been submitted to Mozilla Add-ons. Automated Windows, Firefox and Zen tests passed; the maintainer reports passing the final desktop checks. Mozilla approval and permanent signed installation are not yet verified. A public companion installer release is not yet available. For now, use the source-testing instructions below.
+> **Release status:** v1.1.0 source is public and the extension has been submitted to Mozilla Add-ons. Automated Windows, Firefox and Zen tests passed; the maintainer reports passing the final desktop checks. Mozilla approval and permanent signed installation are not yet verified. The [Windows companion v1.1.0](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0) is available as a public prerelease. The signed browser add-on is still pending verified Mozilla approval.
 
 ![Zen Explorer file browser and Details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -113,13 +114,17 @@ Zen Explorer has **two required parts**: the browser extension and the local Win
 - Zen Browser with Firefox's built-in data consent support, or Firefox 140 or later. Real native-messaging smoke tests passed in Zen 1.25b and standard Firefox. Private browsing windows are not supported.
 - The companion implements protocol 1 / `core-v1`. Existing v1.0.1 companions need a one-time upgrade.
 - Administrator access is not required for the normal per-user installation.
-- A C# compiler is required for source installation; the planned precompiled companion installer does not require one.
+- A C# compiler is required for source installation; the precompiled companion installer does not require one.
 
-### Public installation (after release)
+### Install the Windows companion (available now)
 
-The intended permanent installation method is the Mozilla Add-ons listing plus the matching companion from [GitHub Releases](https://github.com/ShivaanshKanchan2006/zen-explorer/releases). Neither a verified public AMO listing nor a published companion installer is being claimed here.
+1. Download [ZenExplorer-Companion-v1.1.0.exe](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/download/v1.1.0/ZenExplorer-Companion-v1.1.0.exe) and its [SHA-256 checksum](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/download/v1.1.0/COMPANION-SHA256SUMS.txt) from the [official GitHub prerelease](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0).
+2. Compare the downloaded installer's SHA-256 with the checksum file using PowerShell: `Get-FileHash -Algorithm SHA256 .\ZenExplorer-Companion-v1.1.0.exe`.
+3. Finish transfers and close Zen Explorer tabs, then run the verified installer if your Windows security policy permits it. It installs for the current user. The installer is **not Authenticode-signed**; do not bypass security warnings.
 
-When both are available, install the companion, install Zen Explorer from Mozilla Add-ons, accept the required local-data permissions and open the extension from its toolbar button or `Alt+Shift+E`. Use the setup screen's **Check connection** button if needed. Do not disable browser signature checks or bypass Windows security warnings.
+### Install the browser extension
+
+The extension has been submitted to Mozilla Add-ons; approval and permanent signed installation remain unverified. Until the signed extension is available, use the temporary source-testing method below. Once approved, install it from Mozilla Add-ons, accept the required local-data permissions and open Zen Explorer from its toolbar button or `Alt+Shift+E`. Use the setup screen's **Check connection** button if needed. Do not disable browser signature checks.
 
 ### Test the current source
 
@@ -130,7 +135,7 @@ When both are available, install the companion, install Zen Explorer from Mozill
 5. Select `extension/manifest.json` and accept required data permissions if prompted.
 6. Click the Zen Explorer toolbar icon or press `Alt+Shift+E`.
 
-Temporary add-ons need to be loaded again after a browser restart. Test with disposable files before working with important data. [CI run #19](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46307279473) has temporary build artifacts for inspection; artifacts can expire and may require a GitHub login. They are not a production download channel. The companion installer is not Authenticode-signed.
+Temporary add-ons need to be loaded again after a browser restart. Test with disposable files before working with important data. [CI run #20](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46310544394) contains the build used for the public companion prerelease; its temporary artifacts may expire. Use [GitHub Releases](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0) for the persistent download. The companion installer is not Authenticode-signed.
 
 ### Optional integrations
 

@@ -1,6 +1,6 @@
 # Security policy
 
-Zen Explorer operates with the current Windows user's filesystem privileges. Never run the companion with elevated privileges. The source repository is public and v1.1.0 is the active candidate. Mozilla approval and public binary publication remain unverified. The companion installer is not Authenticode-signed. No formal support commitment has been made.
+Zen Explorer operates with the current Windows user's filesystem privileges. Never run the companion with elevated privileges. The source repository is public and v1.1.0 is the active candidate. The Windows companion is publicly available as a v1.1.0 prerelease; Mozilla approval and permanent signed installation remain unverified. The companion installer is not Authenticode-signed. No formal support commitment has been made.
 
 ## Report a vulnerability
 

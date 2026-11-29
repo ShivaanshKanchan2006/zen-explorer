@@ -11,13 +11,17 @@
 - v1.1.0 source merged to `main` in PR #1. The merge tree matches the tested candidate tree. Documentation/CI changes do not modify the submitted extension or native host.
 - Exact Inno Setup 6.7.1 [license](https://github.com/jrsoftware/issrc/blob/is-6_7_1/license.txt) permits redistribution subject to retention of existing copyright notices and website addresses. Preserve those in the unmodified installer engine. Verify contributor/asset rights and applicable commercial-use terms before binary publication.
 
-## Before any public release
+## Companion publication
+
+The maintainer authorized publication of the companion on 2026-11-30. [CI run #20](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46310544394) produced the installer, and [publication run #2](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46312224146) verified package checksums and both uploaded asset digests before publishing the [v1.1.0 public companion prerelease](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0). The unsigned browser XPI is not attached. Maintainer authorization is not an independent ownership or security audit.
+
+## Acceptance and remaining full-release checks
 - GitHub Actions: green source, simulated UI, Windows compile, precompiled setup/repair/uninstall, native tests, real Firefox smoke and package verification. Inspect output and download the exact candidate assets. Installer is not Authenticode-signed; disclose SmartScreen risk, never ask users to bypass security warnings. Obtain a signing identity if needed.
 - Real Windows: install cleanly in a separate test account or VM, upgrade from v1.0.1, verify setup retry, rollback, uninstallation and optional integrations; repeat ReleaseCheck. Test standard Firefox and Zen, actual shell menu, clipboard, cross-drive moves, Recycle Bin, theme and split view with disposable fixtures.
 - Review native path/reparse safety, races, archive handling, helper registration, installer update and uninstall behavior. Existing safeguards are not a full independent security audit.
 - MIT selected and approved by the maintainer, conditional on final ownership and third-party review. License and third-party notices are present on the public default branch. Confirm provenance and any rights to contributions/assets, exact Inno Setup build version/terms, and review Git history, release artifacts and commit email metadata before binary publication; source visibility has already been authorized and changed.
 - Manifest declaration implemented using the built-in Firefox 140+ consent system, with fail-closed behavior when grants are unavailable. The conservative mapping for opaque local file contents is documented in SIGNING.md and PRIVACY.md; submit it for Mozilla review rather than seeking mandatory pre-approval. Test actual installation/update consent prompts and Zen support. Ensure companion download availability for reviewers and public users before listing publication.
-- Obtain Mozilla developer account approval and a signed XPI. Test persistent signed installation, restart and future compatible companion updates. The owner has authorized public source visibility and reports AMO submission. Do not claim approval or publish a production binary until the remaining acceptance and licensing gates are complete.
+- Obtain Mozilla developer account approval and a signed XPI. Test persistent signed installation, restart and future compatible companion updates. The owner has authorized public source visibility and reports AMO submission. Do not claim Mozilla approval or permanent signed installation until verified. The companion-only prerelease is already public; remaining full-release checks and ongoing contributor/asset provenance review are tracked separately.
 
 ## Candidate listing copy
 **Zen Explorer — local Windows file manager for Zen and Firefox** (unofficial)
