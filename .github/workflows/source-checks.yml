@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       create_draft:
-        description: Create a draft prerelease for an existing matching version tag (never publishes)
+        description: Create a companion-only draft prerelease targeting this main commit (never publishes)
         type: boolean
         default: false
 permissions:
@@ -172,13 +172,18 @@ jobs:
         with:
           name: release-candidate
           path: dist
-      - name: Create draft only for existing matching tag
+      - name: Create verified companion-only draft for the exact main commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version=$(python3 -c 'import json;print(json.load(open("extension/manifest.json"))["version"])')
           tag=v$version
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          if existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .ref 2>/dev/null); then
+            test "$existing" = "refs/tags/$tag"
+            test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          fi
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          gh release create "$tag" dist/* --verify-tag --draft --prerelease --title "Zen Explorer $tag — release candidate" --notes "Draft prerelease only. Windows runner and UI checks passed. Verify manual Windows/Zen acceptance, licensing and AMO signing before publication. The XPI is unsigned; never bypass browser signing enforcement. The companion installer is not Authenticode-signed."
+          installer="ZenExplorer-Companion-v$version.exe"
+          (cd dist && sha256sum "$installer" > COMPANION-SHA256SUMS.txt)
+          gh release create "$tag" "dist/$installer" "dist/COMPANION-SHA256SUMS.txt#SHA256 checksums" --target "$GITHUB_SHA" --draft --prerelease --title "Zen Explorer $tag — companion release candidate" --notes "Draft companion prerelease. Automated UI, native Windows, Firefox and Zen smoke evidence is in GitHub Actions. The companion installer is not Authenticode-signed. Do not bypass security warnings. Publish only after maintainer provenance/licensing review and Mozilla coordination. Install the browser add-on through Mozilla Add-ons after approval; no unsigned XPI is attached."

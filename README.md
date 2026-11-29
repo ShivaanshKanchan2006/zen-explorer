@@ -138,13 +138,13 @@ Listing results are native request times, not total browser rendering latency. C
 > **Public source candidate (v1.1.0).** Submitted to Mozilla Add-ons for review by the maintainer. Approval and signed installation have not been verified. Use disposable files for testing. A production companion download is not yet published.
 
 - [Exact submitted candidate source](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/207ccede24a5929db21d9774ff8904ab23723445)
-- [Candidate CI run #12 and temporary build artifact](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46298121356)
+- [Expanded acceptance CI run #16 and temporary build artifact](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46306509204)
 - [Report an issue](../../issues) · [Release status](docs/RELEASE-READINESS.md)
 
 ### Requirements
 
 - Windows with .NET Framework 4.8 recommended. The precompiled companion installer requires no C# compiler; source installation still does.
-- Zen Browser. The manifest requires Firefox 140+ and its built-in data consent support (also required in Zen); standard Firefox passed a real native-messaging smoke test in CI; manual Zen and signed-installation testing remain pending.
+- Zen Browser. The manifest requires Firefox 140+ and its built-in data consent support (also required in Zen); real Firefox and Zen 1.25b native-messaging smoke tests passed in CI; the maintainer reports passing all seven interactive desktop checks. Signed-installation testing remains pending.
 - Optional: [Everything](https://www.voidtools.com/) and its ES command-line utility for indexed search; [7-Zip](https://www.7-zip.org/) for additional archive operations.
 
 ### Getting started
@@ -223,8 +223,8 @@ See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
 - [Signing guide](docs/SIGNING.md)
 - [Contributing](CONTRIBUTING.md)
 
-v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). [CI run #12](../../actions/runs/46298121356) also passed for the submitted data-declaration revision, including native integration and package checks. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
+v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). [CI run #12](../../actions/runs/46298121356) also passed for the submitted data-declaration revision, including native integration and package checks. [CI run #16](../../actions/runs/46306509204) passed upgrade, clipboard, cross-volume and real Zen 1.25b smoke tests. The maintainer reports passing all seven interactive desktop checks. Signed-installation acceptance remains pending. See [release readiness](docs/RELEASE-READINESS.md).
 
 ## License and project status
 
-Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. MIT is the maintainer-approved license for original Zen Explorer contributions, subject to final provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The source repository is public. Mozilla review, manual acceptance and production binary publication remain pending.
+Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. MIT is the maintainer-approved license for original Zen Explorer contributions, subject to final provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The source repository is public. Mozilla review, signed-installation acceptance and production binary publication remain pending.
