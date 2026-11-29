@@ -1,0 +1,82 @@
+name: Publish verified v1.1.0 companion
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-companion-v1-1-0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: __TOKEN__
+      TESTED_RUN: '46310544394'
+      TESTED_SHA: '01cc4d7aaff1cc7889ac85e90e3976dd92f6dfad'
+      VERSION: '1.1.0'
+    steps:
+      - name: Verify successful main-branch build and release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$repo" = "ShivaanshKanchan2006/zen-explorer"
+          gh api "repos/$repo/actions/runs/$TESTED_RUN" --jq '. | [.head_sha,.head_branch,.conclusion,.workflow_id] | @tsv' > run.tsv
+          read -r sha branch conclusion workflow < run.tsv
+          test "$sha" = "$TESTED_SHA"
+          test "$branch" = main
+          test "$conclusion" = success
+          test "$workflow" = 434074648
+          gh run download "$TESTED_RUN" --repo "$repo" --name release-candidate --dir dist
+          (cd dist && sha256sum --strict -c SHA256SUMS.txt)
+          installer="ZenExplorer-Companion-v$VERSION.exe"
+          test -s "dist/$installer"
+          mkdir -p public-assets
+          cp "dist/$installer" public-assets/
+          (cd public-assets && sha256sum "$installer" > COMPANION-SHA256SUMS.txt)
+      - name: Create and verify companion-only release, then publish prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag="v$VERSION"
+          installer="ZenExplorer-Companion-v$VERSION.exe"
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            echo "A release already exists; inspect it manually rather than overwriting." >&2
+            exit 1
+          fi
+          if gh api "repos/$repo/git/ref/tags/$tag" >/dev/null 2>&1; then
+            test "$(gh api "repos/$repo/commits/$tag" --jq .sha)" = "$TESTED_SHA"
+          fi
+          cat > release-notes.md <<'NOTES'
+          ## Zen Explorer v1.1.0 — Windows companion
+
+          This is the local Windows companion for the Zen Explorer browser extension. It is published separately ahead of verified Mozilla Add-ons approval. The unsigned browser XPI is not distributed in this release.
+
+          ### Installation
+          - Windows with .NET Framework 4.8 recommended. Close Zen Explorer tabs and finish transfers.
+          - Download the installer and the SHA-256 checksum file. Compare the installer hash using PowerShell: `Get-FileHash -Algorithm SHA256 .\ZenExplorer-Companion-v1.1.0.exe`.
+          - The companion installs for the current user and requires no normal administrator elevation. It is **not Authenticode-signed**; Windows may warn about an unknown publisher. Do not bypass security warnings.
+          - Install the signed browser add-on from Mozilla Add-ons when approved; source testing instructions are in the repository README.
+
+          ### Validation
+          [Tested Windows, Firefox and Zen CI run #20](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46310544394). Maintainer-reported desktop acceptance passed. No claim of a full security audit or signed browser installation.
+
+          MIT applies to original Zen Explorer contributions. The installer contains the Inno Setup engine under its own terms; see THIRD_PARTY_NOTICES.md. Optional Everything and 7-Zip are not bundled. No telemetry or remote file upload service is implemented. See PRIVACY.md and SECURITY.md in the repository.
+          NOTES
+          gh release create "$tag" --repo "$repo" --target "$TESTED_SHA" --draft --prerelease --title "Zen Explorer v$VERSION — Windows companion" --notes-file release-notes.md "public-assets/$installer" public-assets/COMPANION-SHA256SUMS.txt
+          rid="$(gh api "repos/$repo/releases" --paginate --jq '.[] | select(.tag_name=="v1.1.0" and .draft==true) | .id')"
+          test -n "$rid"
+          gh api "repos/$repo/releases/$rid/assets" > uploaded.json
+          test "$(jq length uploaded.json)" = 2
+          for file in "$installer" COMPANION-SHA256SUMS.txt; do
+            expected="sha256:$(sha256sum "public-assets/$file" | cut -d' ' -f1)"
+            actual="$(jq -r --arg file "$file" '.[] | select(.name==$file and .state=="uploaded") | .digest' uploaded.json)"
+            test "$expected" = "$actual"
+          done
+          gh api --method PATCH "repos/$repo/releases/$rid" -F draft=false -F prerelease=true --jq '{html_url,draft,prerelease,tag_name}'
+          test "$(gh api "repos/$repo/commits/$tag" --jq .sha)" = "$TESTED_SHA"
+          test "$(gh api "repos/$repo/releases/$rid" --jq .draft)" = false
