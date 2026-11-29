@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      GH_TOKEN: __TOKEN__
+      GH_TOKEN: ${{ github.token }}
       TESTED_RUN: '46310544394'
       TESTED_SHA: '01cc4d7aaff1cc7889ac85e90e3976dd92f6dfad'
       VERSION: '1.1.0'
