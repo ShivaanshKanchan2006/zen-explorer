@@ -22,6 +22,8 @@ with zipfile.ZipFile(path) as package:
     assert re.fullmatch(r'\d+\.\d+\.\d+', version)
     assert version in path.name
     assert manifest['browser_specific_settings']['gecko']['id'] == 'zen-explorer@local.dev'
+    assert manifest['browser_specific_settings']['gecko']['strict_min_version'] == '140.0'
+    assert manifest['browser_specific_settings']['gecko']['data_collection_permissions'] == {'required': ["personallyIdentifyingInfo","searchTerms","authenticationInfo","financialAndPaymentInfo","healthInfo","personalCommunications","locationInfo"]}
     assert set(manifest['permissions']) == {'nativeMessaging', 'storage'}
     assert manifest['content_security_policy'] == "script-src 'self'; object-src 'none'; connect-src 'none'"
     for filename, token in [('extension/explorer.js', f"VERSION='{version}'"), ('native/Host.cs', f'const string Version="{version}"'), ('extension/explorer.html', 'v' + version), ('tests/WindowsSmoke.ps1', version)]:
@@ -32,6 +34,9 @@ with zipfile.ZipFile(path) as package:
         assert set(xpi.namelist()) == extension_files, 'Unexpected XPI files'
         for name in extension_files:
             assert xpi.read(name) == read('extension/' + name), f'XPI mismatch: {name}'
+    assert read('LICENSE') == read('extension/LICENSE.txt'), 'License mismatch'
+    read('THIRD_PARTY_NOTICES.md')
+    assert read('extension/THIRD_PARTY_NOTICES.txt') == read('THIRD_PARTY_NOTICES.md'), 'Notices mismatch'
     for required in ('Install.cmd','Install.ps1','Uninstall.cmd','Uninstall.ps1','ReleaseCheck.cmd','README.md','docs/SIGNING.md','docs/TESTING.md','tests/ReleaseCheck.ps1','tests/NativeTestSupport.ps1','tests/ProtocolSmoke.ps1','tests/WindowsSmoke.ps1','tests/ImportSmoke.ps1','tests/Benchmark.ps1','tests/ReadSessionSmoke.ps1','tests/SessionBenchmark.ps1','tests/TransferBenchmark.ps1','tests/ReleaseValidationManual.md'):
         read(required)
     print(f'PASS: v{version} release ZIP and unsigned XPI integrity, source parity, manifest, versions and required files')

@@ -1,16 +1,184 @@
-name: Source checks
+name: Source and release checks
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      create_draft:
+        description: Create a draft prerelease for an existing matching version tag (never publishes)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
-  static:
-    runs-on: ubuntu-latest
+  ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tests/repository_check.py
+        with:
+          persist-credentials: false
       - run: |
+          python3 tests/repository_check.py
           node --check extension/background.js
           node --check extension/explorer.js
+          python3 -m pip install playwright==1.57.0
+          python3 -m playwright install --with-deps chromium
+          python3 tests/ui_smoke.py
+          python3 tests/layout_smoke.py
+          python3 tests/dialog_layout_smoke.py
+          python3 tests/setup_smoke.py
+          python3 installer/package.py
+          python3 tests/PackageCheck.py dist/ZenExplorer-v*.zip
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build precompiled companion and installer
+        run: .\installer\Build-Companion.ps1 -Setup
+      - name: Install and verify packaged companion
+        run: |
+          $ErrorActionPreference='Stop'
+          $version=(Get-Content extension\manifest.json -Raw | ConvertFrom-Json).version
+          $setup=(Resolve-Path "dist\ZenExplorer-Companion-v$version.exe").Path
+          $run=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw "Setup failed: $($run.ExitCode)" }
+          $dest=Join-Path $env:LOCALAPPDATA 'ZenExplorer\ZenExplorerHost.exe'
+          if ((Get-FileHash -LiteralPath $dest).Hash -ne (Get-FileHash dist\ZenExplorerHost.exe).Hash) { throw 'Installed companion hash mismatch.' }
+          # A second installation exercises the repair/replacement path.
+          $run=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw 'Repair failed.' }
+      - name: Check out known v1.0.1 baseline for upgrade
+        uses: actions/checkout@v4
+        with:
+          ref: 16e0729996966152caf7cb5507317114e3703e03
+          path: baseline-v1.0.1
+          persist-credentials: false
+      - name: Verify v1.0.1 to v1.1.0 upgrade
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:LOCALAPPDATA 'ZenExplorer'
+          $uninstall=Get-ChildItem -LiteralPath $dir -Filter 'unins*.exe' | Select-Object -First 1
+          if (!$uninstall) { throw 'Clean setup uninstaller missing.' }
+          $run=Start-Process -FilePath $uninstall.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($run.ExitCode -ne 0) { throw 'Clean setup uninstall failed.' }
+          & .\baseline-v1.0.1\Install.ps1
+          $hostPath=Join-Path $dir 'ZenExplorerHost.exe'
+          if ((& $hostPath --version | Out-String).Trim() -ne '1.0.1') { throw 'Baseline install mismatch.' }
+          $marker=Join-Path $dir 'es.exe'
+          if (Test-Path -LiteralPath $marker) { throw 'Unexpected ES binary.' }
+          [IO.File]::WriteAllText($marker,'disposable upgrade marker')
+          try {
+            $version=(Get-Content extension\manifest.json -Raw | ConvertFrom-Json).version
+            $setup=(Resolve-Path "dist\ZenExplorer-Companion-v$version.exe").Path
+            $run=Start-Process -FilePath $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+            if ($run.ExitCode -ne 0 -or ((& $hostPath --version | Out-String).Trim() -ne $version)) { throw 'Upgrade failed.' }
+            if ((Get-FileHash -LiteralPath $hostPath).Hash -ne (Get-FileHash dist\ZenExplorerHost.exe).Hash) { throw 'Upgrade hash mismatch.' }
+            if ([IO.File]::ReadAllText($marker) -ne 'disposable upgrade marker') { throw 'Upgrade modified optional integration.' }
+            Write-Host 'PASS: clean uninstall, v1.0.1 install, v1.1.0 upgrade, hash and ES preservation.'
+          } finally { if (Test-Path -LiteralPath $marker) { Remove-Item -LiteralPath $marker } }
+      - name: Native disposable acceptance tests
+        run: .\tests\ReleaseCheck.ps1 -Runs 3
+      - name: Extra native clipboard and cross-volume acceptance
+        run: .\tests\ExtraWindowsAcceptance.ps1
+      - name: Standard Firefox with real native companion
+        env:
+          ZEN_FIREFOX_TEST: '1'
+        run: |
+          python installer/package.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install selenium==4.54.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/firefox_native_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Experimental official Zen browser native smoke
+        id: zen_smoke
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          ZEN_FIREFOX_TEST: '1'
+        run: |
+          $ErrorActionPreference='Stop'
+          $setup=Join-Path $env:RUNNER_TEMP 'zen-browser-1.25b.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/zen-browser/desktop/releases/download/1.25b/zen.installer.exe' -OutFile $setup
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne '0807cb6f59860b8f827d49848b406e5b874116fa95985848bef8a4e8ad948732') { throw 'Zen installer hash mismatch.' }
+          $p=Start-Process -FilePath $setup -ArgumentList '/S' -PassThru
+          if (!$p.WaitForExit(120000)) { $p.Kill(); throw 'Zen installer timed out.' }
+          if ($p.ExitCode -ne 0) { throw "Zen installation failed: $($p.ExitCode)" }
+          $locations=@("$env:LOCALAPPDATA\Zen Browser\zen.exe","$env:ProgramFiles\Zen Browser\zen.exe","$env:LOCALAPPDATA\Programs\Zen Browser\zen.exe")
+          $zen=$locations|Where-Object {Test-Path -LiteralPath $_}|Select-Object -First 1
+          if (!$zen) { throw 'Zen binary not found after official installer.' }
+          $env:ZEN_TEST_BROWSER_BINARY=$zen
+          python tests/firefox_native_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record experimental Zen outcome
+        if: always()
+        env:
+          ZEN_OUTCOME: ${{ steps.zen_smoke.outcome }}
+        run: |
+          "Experimental Zen smoke outcome: $env:ZEN_OUTCOME" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          if ($env:ZEN_OUTCOME -ne 'success') { Write-Warning 'Zen automation did not pass; manual Zen desktop acceptance required.' }
+      - name: Validate uninstall on the isolated runner
+        run: |
+          $ErrorActionPreference='Stop'
+          $dir=Join-Path $env:LOCALAPPDATA 'ZenExplorer'
+          $uninstall=Get-ChildItem -LiteralPath $dir -Filter 'unins*.exe' | Select-Object -First 1
+          if (!$uninstall) { throw 'Uninstaller missing.' }
+          $marker=Join-Path $dir 'es.exe'
+          if (Test-Path -LiteralPath $marker) { throw 'Unexpected optional integration in clean runner.' }
+          [IO.File]::WriteAllText($marker,'disposable optional integration placeholder')
+          $run=Start-Process -FilePath $uninstall.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($run.ExitCode -ne 0 -or (Test-Path (Join-Path $dir 'ZenExplorerHost.exe')) -or (Test-Path (Join-Path $dir 'com.zenexplorer.local.json')) -or !(Test-Path -LiteralPath $marker)) { throw 'Uninstall or integration preservation failed.' }
+          foreach ($view in @([Microsoft.Win32.RegistryView]::Registry32,[Microsoft.Win32.RegistryView]::Registry64)) {
+            $base=[Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser,$view)
+            try { $key=$base.OpenSubKey('Software\Mozilla\NativeMessagingHosts\com.zenexplorer.local');if ($key) { try { if ($key.GetValue('')) { throw 'Native registration remains.' } } finally { $key.Dispose() } } } finally { $base.Dispose() }
+          }
+          Remove-Item -LiteralPath $marker
+      - name: Build source, XPI and checksums
+        run: |
+          python installer/package.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $zip=Get-ChildItem dist -Filter 'ZenExplorer-v*.zip' | Select-Object -First 1
+          python tests/PackageCheck.py $zip.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate
+          path: |
+            dist/ZenExplorer-v*.zip
+            dist/ZenExplorer-v*-unsigned.xpi
+            dist/ZenExplorer-Companion-v*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+  draft:
+    if: github.event_name == 'workflow_dispatch' && inputs.create_draft && github.ref == 'refs/heads/main'
+    needs: [ui, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-candidate
+          path: dist
+      - name: Create draft only for existing matching tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json;print(json.load(open("extension/manifest.json"))["version"])')
+          tag=v$version
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          gh release create "$tag" dist/* --verify-tag --draft --prerelease --title "Zen Explorer $tag — release candidate" --notes "Draft prerelease only. Windows runner and UI checks passed. Verify manual Windows/Zen acceptance, licensing and AMO signing before publication. The XPI is unsigned; never bypass browser signing enforcement. The companion installer is not Authenticode-signed."

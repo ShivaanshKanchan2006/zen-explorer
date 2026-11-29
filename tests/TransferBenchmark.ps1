@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'NativeTestSupport.ps1')
 $exe=Join-Path $env:LOCALAPPDATA 'ZenExplorer\ZenExplorerHost.exe'
 $version=(& $exe --version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $version -ne '1.0.1') { throw 'Install the matching helper first.' }
+if ($LASTEXITCODE -ne 0 -or $version -ne '1.1.0') { throw 'Install the matching helper first.' }
 $root=Join-Path ([IO.Path]::GetTempPath()) ('zen-transfer-benchmark-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
 try {

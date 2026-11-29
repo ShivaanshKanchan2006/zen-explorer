@@ -8,12 +8,14 @@ function Start-TestHost {
  $psi.FileName=$exe;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
  return [Diagnostics.Process]::Start($psi)
 }
-function Send-TestFrame([Diagnostics.Process]$Process,[byte[]]$Bytes,[int]$Declared=$Bytes.Length) {
- $s=$Process.StandardInput.BaseStream;$head=[BitConverter]::GetBytes($Declared)
+function Send-TestFrame([Diagnostics.Process]$Process,[byte[]]$Bytes,[int]$Declared) {
+ if (!$PSBoundParameters.ContainsKey('Declared')) { $Declared=[int]$Bytes.Length }
+ $s=$Process.StandardInput.BaseStream;$head=[BitConverter]::GetBytes([int]$Declared)
  $s.Write($head,0,4);$s.Write($Bytes,0,$Bytes.Length);$s.Flush()
 }
 function Encode([string]$Text){ return ,([Text.Encoding]::UTF8.GetBytes($Text)) }
-function Assert-Rejected([string]$Name,[byte[]]$Bytes,[int]$Declared=$Bytes.Length) {
+function Assert-Rejected([string]$Name,[byte[]]$Bytes,[int]$Declared) {
+ if (!$PSBoundParameters.ContainsKey('Declared')) { $Declared=[int]$Bytes.Length }
  $p=Start-TestHost
  try { Send-TestFrame $p $Bytes $Declared; $p.StandardInput.Close(); $r=Read-TestFrame $p 15; if ($r.ok -ne $false) { throw "$Name was not rejected." }; Write-Host "PASS: $Name" }
  finally { Close-TestHost $p }
@@ -27,6 +29,22 @@ Assert-Rejected 'Null request' (Encode 'null')
 Assert-Rejected 'Malformed JSON' (Encode '{')
 Assert-Rejected 'Unsupported operation' (Encode '{"op":"notAnOperation"}')
 Assert-Rejected 'Wrong version' (Encode '{"op":"home","clientVersion":"0.0.0"}')
+# Protocol v1: build versions may differ only under the exact supported contract.
+foreach ($case in @(
+ @{Text='{"op":"home","clientVersion":"1.2.0","protocolVersion":1,"capabilityProfile":"core-v1"}';Valid=$true},
+ @{Text='{"op":"home","clientVersion":"1.2.0","protocolVersion":2,"capabilityProfile":"core-v1"}';Valid=$false},
+ @{Text='{"op":"home","clientVersion":"1.2.0","protocolVersion":"1","capabilityProfile":"core-v1"}';Valid=$false},
+ @{Text='{"op":"home","clientVersion":"1.2.0","protocolVersion":1,"capabilityProfile":"unknown"}';Valid=$false},
+ @{Text='{"op":"home","clientVersion":"1.1.0","capabilityProfile":"core-v1"}';Valid=$false},
+ @{Text='{"op":"home","clientVersion":123,"protocolVersion":1,"capabilityProfile":"core-v1"}';Valid=$false},
+ @{Text='{"op":"home","protocolVersion":1,"capabilityProfile":"core-v1"}';Valid=$false})) {
+ $p=Start-TestHost
+ try { Send-TestFrame $p (Encode $case.Text);$p.StandardInput.Close();$r=Read-TestFrame $p 15
+  if ($r.ok -ne $case.Valid) { throw ('Protocol negotiation failed for {0}; expected ok={1}, response ok={2}, error={3}' -f $case.Text,$case.Valid,$r.ok,$r.error) }
+  if ($case.Valid -and ($r.data.protocolVersion -ne 1 -or $r.data.capabilityProfile -ne 'core-v1')) { throw 'Protocol contract missing.' }
+ } finally { Close-TestHost $p }
+}
+Write-Host 'PASS: compatible builds, unsupported and malformed protocols, missing client and capability rejection.'
 $root=Join-Path ([IO.Path]::GetTempPath()) ('zen-protocol-test-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
 try {

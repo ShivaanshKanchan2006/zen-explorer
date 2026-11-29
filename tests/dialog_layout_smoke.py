@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 mock=next(ast.literal_eval(n.value) for n in ast.parse((root/'tests/ui_smoke.py').read_text()).body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='mock' for t in n.targets))
 with sync_playwright() as p:
-    b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+    b=p.chromium.launch(executable_path='/usr/bin/chromium' if Path('/usr/bin/chromium').exists() else None,args=['--no-sandbox'])
     page=b.new_page(viewport={'width':1764,'height':864})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

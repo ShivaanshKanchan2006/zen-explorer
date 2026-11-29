@@ -4,7 +4,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'NativeTestSupport.ps1')
 $exe=Join-Path $env:LOCALAPPDATA 'ZenExplorer\ZenExplorerHost.exe'
 $version=(& $exe --version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $version -ne '1.0.1') { throw 'Install the matching helper first.' }
+if ($LASTEXITCODE -ne 0 -or $version -ne '1.1.0') { throw 'Install the matching helper first.' }
 $Folder=(Get-Item -LiteralPath $Folder).FullName
 function Start-SessionHost {
  $psi=New-Object Diagnostics.ProcessStartInfo

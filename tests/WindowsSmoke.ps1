@@ -41,7 +41,7 @@ $root = Join-Path ([IO.Path]::GetTempPath()) ('zen-explorer-test-' + [Guid]::New
 New-Item -ItemType Directory -Path $root | Out-Null
 try {
  Write-Host 'CHECK: Home, helper version, path validation and basic listing'
- $homeResponse = Invoke-Host @{op='home'}; if ($homeResponse.version -ne '1.0.1') { throw 'Wrong helper version; run the new installer.' }
+ $homeResponse = Invoke-Host @{op='home'}; if ($homeResponse.version -ne '1.1.0') { throw 'Wrong helper version; run the new installer.' }
  $blocked=$false;try{$null=Invoke-Host @{op='home';clientVersion='0.0.0'}}catch{$blocked=$_.Exception.Message -match 'version mismatch'};if(!$blocked){throw 'Client/helper version mismatch not rejected.'}
  $blocked=$false;try{$null=Invoke-Host @{op='properties';path=(Join-Path $root 'CON.txt')}}catch{$blocked=$_.Exception.Message -match 'Reserved Windows file name'};if(!$blocked){throw 'Reserved device name not rejected.'}
  $null = Invoke-Host @{op='newFolder';path=$root;name='destination'}

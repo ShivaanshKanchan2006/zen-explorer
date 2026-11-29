@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'NativeTestSupport.ps1')
 $exe=Join-Path $env:LOCALAPPDATA 'ZenExplorer\ZenExplorerHost.exe'
 $version=(& $exe --version | Out-String).Trim()
-if ($LASTEXITCODE -ne 0 -or $version -ne '1.0.1') { throw 'Install the matching helper first.' }
+if ($LASTEXITCODE -ne 0 -or $version -ne '1.1.0') { throw 'Install the matching helper first.' }
 function Start-ReadHost {
  $psi=New-Object Diagnostics.ProcessStartInfo
  $psi.FileName=$exe;$psi.UseShellExecute=$false;$psi.CreateNoWindow=$true;$psi.RedirectStandardInput=$true;$psi.RedirectStandardOutput=$true
@@ -19,8 +19,8 @@ $root=Join-Path ([IO.Path]::GetTempPath()) ('zen-read-session-'+[Guid]::NewGuid(
 New-Item -ItemType Directory -Path $root | Out-Null
 try {
  [IO.File]::WriteAllText((Join-Path $root 'fixture.txt'),'session fixture')
- $hello=@{op='home';clientVersion=$version;readSession=$true}
- $listing=@{op='list';path=$root;clientVersion=$version;readSession=$true}
+ $hello=@{op='home';clientVersion='1.2.0';protocolVersion=1;capabilityProfile='core-v1';readSession=$true}
+ $listing=@{op='list';path=$root;clientVersion='1.2.0';protocolVersion=1;capabilityProfile='core-v1';readSession=$true}
  $p=Start-ReadHost
  try {
   $r=Send-ReadFrame $p $hello;if (!$r.ok -or $r.data.version -ne $version) { throw 'Session handshake failed.' }
@@ -33,7 +33,7 @@ try {
   $p=Start-ReadHost
   try {
    if (!$first) { $r=Send-ReadFrame $p $hello;if (!$r.ok) { throw 'Session handshake failed.' } }
-   $r=Send-ReadFrame $p @{op='newFile';path=$root;name='forbidden.txt';clientVersion=$version;readSession=$true}
+   $r=Send-ReadFrame $p @{op='newFile';path=$root;name='forbidden.txt';clientVersion='1.2.0';protocolVersion=1;capabilityProfile='core-v1';readSession=$true}
    if ($r.ok -ne $false -or (Test-Path -LiteralPath (Join-Path $root 'forbidden.txt'))) { throw 'Mutation escaped read-only session.' }
    Assert-Exited $p;Write-Host "PASS: mutation rejected (first frame: $first)."
   } finally { Close-TestHost $p }

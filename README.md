@@ -1,12 +1,10 @@
 # Zen Explorer
 
-> **Current release status:** This default branch contains the older v1.0.1 development snapshot. The v1.1.0 extension has been submitted to Mozilla Add-ons; review and final Windows/Zen acceptance are pending. For the matching companion source and setup instructions, use the [v1.1.0 release candidate](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/release/v1.1.0) and its [exact submitted source](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/207ccede24a5929db21d9774ff8904ab23723445). [CI run #12](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46298121356) passed; its temporary artifact is not a permanent public release. Do not install the older helper for v1.1.0.
-
 **A Windows file manager, built into your browser workspace.**
 
 Zen Explorer brings local file management into Zen Browser through a Firefox WebExtension and a lightweight Windows companion. Browse your drives, organize files, search your computer, inspect documents, manage archives and verify file integrity without constantly switching to Windows Explorer.
 
-![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Public source](https://img.shields.io/badge/status-public%20source-orange)
+![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) ![Release candidate](https://img.shields.io/badge/status-release%20candidate-orange)
 
 ![Zen Explorer workspace with file browser and details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -16,6 +14,7 @@ Zen Explorer brings local file management into Zen Browser through a Firefox Web
 - **Real filesystem operations:** Work with local Windows files through a native companion, rather than a read-only browser directory viewer.
 - **Integrated utilities:** Search, archive, preview, compare and verify files without installing a separate application for every task.
 - **Local-first design:** No telemetry, cloud storage requirement, resident helper service or additional filesystem indexer.
+- **Guided setup:** A missing or incompatible companion opens a focused setup screen with a release link and connection retry. No automatic downloads or updater service.
 
 ## Features
 
@@ -116,43 +115,47 @@ All screenshots use a simulated filesystem.
 
 Zen Explorer uses a small on-demand native helper rather than a permanent background service. Short-lived read-only connections reuse the helper for navigation, then close automatically. Write operations use isolated connections. Folder paging, lazy tree expansion and bounded previews limit unnecessary work.
 
-The following native helper measurements come from the v1.0.0 Windows acceptance run on one machine.
+The following native helper measurements come from the v1.0.1 Windows acceptance run on one machine.
 
 | Benchmark | Cold request | Warm request |
 | --- | ---: | ---: |
-| Listing 25 files | 107.57 ms | 3.31 ms |
-| Listing 1,200 files | 112.14 ms | 8.71 ms |
+| Listing 25 files | 107.71 ms | 4.43 ms |
+| Listing 1,200 files | 116.29 ms | 8.36 ms |
 
 | Additional measurement | Result |
 | --- | ---: |
-| Peak helper working set | 35.64 MiB |
-| Ordinary copy, mean throughput | 275.94 MiB/s |
-| SHA-256 verified copy, mean throughput | 183.09 MiB/s |
+| Peak helper working set | 35.61 MiB |
+| Ordinary copy, mean throughput | 270.44 MiB/s |
+| SHA-256 verified copy, mean throughput | 175.84 MiB/s |
 | Windows automated validation | 9/9 stages passed |
 
-Listing results are native request times, not total browser rendering latency. Copy tests used small 32 MiB same-volume files and are cache-sensitive; memory figures exclude the browser. v1.0.1 retains the native operation logic except its version constant, but has not been independently benchmarked here.
+Listing results are native request times, not total browser rendering latency. Copy tests used small 32 MiB same-volume files and are cache-sensitive; memory figures exclude the browser. v1.1.0 changes the protocol and distribution paths and has not yet been benchmarked on Windows.
 
 [Raw benchmark data and methodology](docs/benchmarks/README.md) · [Testing and validation](docs/TESTING.md)
 
 ## Installation
 
-> **Older development snapshot (v1.0.1).** The instructions below are for this branch only. For the submitted v1.1.0 candidate follow the link above.
+> **Public source candidate (v1.1.0).** Submitted to Mozilla Add-ons for review by the maintainer. Approval and signed installation have not been verified. Use disposable files for testing. A production companion download is not yet published.
+
+- [Exact submitted candidate source](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/207ccede24a5929db21d9774ff8904ab23723445)
+- [Candidate CI run #12 and temporary build artifact](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46298121356)
+- [Report an issue](../../issues) · [Release status](docs/RELEASE-READINESS.md)
 
 ### Requirements
 
-- Windows with the .NET Framework 4.x C# compiler (4.8 recommended).
-- Zen Browser. The manifest declares Firefox 128+ compatibility; standard Firefox still requires dedicated acceptance testing.
+- Windows with .NET Framework 4.8 recommended. The precompiled companion installer requires no C# compiler; source installation still does.
+- Zen Browser. The manifest requires Firefox 140+ and its built-in data consent support (also required in Zen); standard Firefox passed a real native-messaging smoke test in CI; manual Zen and signed-installation testing remain pending.
 - Optional: [Everything](https://www.voidtools.com/) and its ES command-line utility for indexed search; [7-Zip](https://www.7-zip.org/) for additional archive operations.
 
 ### Getting started
 
-1. Clone or download this branch only if you intend to test v1.0.1. The permanent v1.1.0 release is not yet published.
-2. Review the native source and installer. Close existing Explorer tabs and finish active transfers, then run `Install.cmd` to install the current-user Windows companion.
+1. For v1.1.0 testing, download the source archive from the exact candidate commit linked above, or clone the repository and check out that commit. The GitHub Actions artifact is temporary and may require a GitHub account; a permanent release is not yet available.
+2. Review the native source and installer. Close existing Explorer tabs and finish active transfers. Once the candidate CI build is verified, use the precompiled `ZenExplorer-Companion-v1.1.0.exe`; for source installation use `Install.cmd`.
 3. Open `about:debugging#/runtime/this-firefox` in Zen and select **Load Temporary Add-on**.
 4. Choose `extension/manifest.json`.
 5. Click the extension toolbar icon or press `Alt+Shift+E` to open Zen Explorer.
 
-No administrator access is required. The temporary extension must be loaded again after restarting the browser. Keep the extension and helper versions matched, and do not disable signature verification.
+No administrator access is required. The temporary extension must be loaded again after restarting the browser. The companion must implement protocol 1 / `core-v1`; v1.0.1 helpers need a one-time upgrade. Later compatible builds need not match the extension version. Do not disable signature verification. See [protocol compatibility](docs/PROTOCOL.md).
 
 Run `ReleaseCheck.cmd` on disposable test fixtures before working with important files. See the [installation, upgrade and removal guide](docs/INSTALLATION.md) for details.
 
@@ -192,6 +195,7 @@ The frontend is vanilla JavaScript, HTML and CSS, with no frontend build step. T
 | `native/` | Windows companion source |
 | `tests/` | Native smoke tests, benchmarks, simulated UI tests and manual acceptance |
 | `docs/` | Installation, development, testing, signing and benchmark evidence |
+| `installer/` | Companion build, per-user installer and reproducible source/XPI packaging |
 
 ## Privacy, safety and limitations
 
@@ -219,8 +223,8 @@ See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
 - [Signing guide](docs/SIGNING.md)
 - [Contributing](CONTRIBUTING.md)
 
-v1.0.0 passed all nine native Windows acceptance stages. v1.0.1 passed the simulated frontend regression suite and still awaits matching Windows and real-browser acceptance. GitHub Actions performs static source checks, not full Windows or browser integration tests.
+v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). [CI run #12](../../actions/runs/46298121356) also passed for the submitted data-declaration revision, including native integration and package checks. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
 
 ## License and project status
 
-Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. The maintainer selected MIT for original Zen Explorer contributions, subject to provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The repository is public; production binary distribution and Mozilla signing remain pending.
+Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. MIT is the maintainer-approved license for original Zen Explorer contributions, subject to final provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The source repository is public. Mozilla review, manual acceptance and production binary publication remain pending.

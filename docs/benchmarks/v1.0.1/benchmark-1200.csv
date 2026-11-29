@@ -1,0 +1,15 @@
+﻿"Version","Scenario","Operation","RoundTripMs","NativeScanMs","Entries"
+"1.0.1","benchmark-1200","home","110",,
+"1.0.1","benchmark-1200","list","115","6","1200"
+"1.0.1","benchmark-1200","home","113",,
+"1.0.1","benchmark-1200","list","107","6","1200"
+"1.0.1","benchmark-1200","home","119",,
+"1.0.1","benchmark-1200","list","113","6","1200"
+"1.0.1","benchmark-1200","home","100",,
+"1.0.1","benchmark-1200","list","110","6","1200"
+"1.0.1","benchmark-1200","home","96",,
+"1.0.1","benchmark-1200","list","132","6","1200"
+"1.0.1","benchmark-1200","home","103",,
+"1.0.1","benchmark-1200","list","110","6","1200"
+"1.0.1","benchmark-1200","home","106",,
+"1.0.1","benchmark-1200","list","127","6","1200"
