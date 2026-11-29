@@ -2,7 +2,7 @@
 
 ## Current private preview
 
-Follow the README temporary-loading procedure. For v1.0.1 install the matching companion. v1.1.0 introduces a protocol compatibility contract; see PROTOCOL.md. It compiles locally using the Windows .NET Framework compiler, installs into `%LOCALAPPDATA%\ZenExplorer` and registers the current user's Mozilla native messaging host. It creates no service or scheduled task. Review `Install.ps1` before running it. The process-local PowerShell execution policy option in the CMD wrapper does not alter the machine policy.
+Use Firefox 140+ or a Zen build that supports Firefox's built-in data consent. Accept the required permissions at installation/update. If data grants are unavailable, the extension will not contact the companion. Follow the README temporary-loading procedure. For v1.0.1 install the matching companion. v1.1.0 introduces a protocol compatibility contract; see PROTOCOL.md. It compiles locally using the Windows .NET Framework compiler, installs into `%LOCALAPPDATA%\ZenExplorer` and registers the current user's Mozilla native messaging host. It creates no service or scheduled task. Review `Install.ps1` before running it. The process-local PowerShell execution policy option in the CMD wrapper does not alter the machine policy.
 
 Optional Everything: install from https://www.voidtools.com/ and obtain its official ES command-line utility; place `es.exe` in the companion directory. Optional 7-Zip: install from https://www.7-zip.org/ in its default location. Neither is bundled.
 

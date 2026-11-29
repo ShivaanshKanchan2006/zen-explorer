@@ -140,7 +140,7 @@ Listing results are native request times, not total browser rendering latency. C
 ### Requirements
 
 - Windows with .NET Framework 4.8 recommended. The precompiled companion installer requires no C# compiler; source installation still does.
-- Zen Browser. The manifest declares Firefox 128+ compatibility; standard Firefox passed a real native-messaging smoke test in CI; manual Zen and signed-installation testing remain pending.
+- Zen Browser. The manifest requires Firefox 140+ and its built-in data consent support (also required in Zen); standard Firefox passed a real native-messaging smoke test in CI; manual Zen and signed-installation testing remain pending.
 - Optional: [Everything](https://www.voidtools.com/) and its ES command-line utility for indexed search; [7-Zip](https://www.7-zip.org/) for additional archive operations.
 
 ### Getting started
@@ -219,7 +219,7 @@ See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
 - [Signing guide](docs/SIGNING.md)
 - [Contributing](CONTRIBUTING.md)
 
-v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). Subsequent licensing and packaging changes require a new CI run. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
+v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). CI run #11 also passed the license and package checks. This data-declaration revision requires a new CI run. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
 
 ## License and project status
 

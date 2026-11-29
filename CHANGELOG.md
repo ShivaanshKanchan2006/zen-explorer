@@ -5,7 +5,8 @@
 - Guided companion setup and reconnect; no automatic downloads.
 - Precompiled per-user installer source, repair and uninstall checks, CI and release packaging.
 - Updated original folder icon and release readiness checklist.
-- Requires new Windows and real-browser acceptance.
+- MIT license and third-party notices; Firefox 140+ built-in data consent declaration, with native messaging disabled until grants are available.
+- Requires final manual Zen and signed-installation acceptance.
 
 ## 1.0.1 — private release candidate
 - Fixed overly wide dialogs; added task-specific widths and responsive wrapping.

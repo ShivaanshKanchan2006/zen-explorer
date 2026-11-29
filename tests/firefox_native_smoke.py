@@ -42,6 +42,7 @@ with tempfile.TemporaryDirectory(prefix="zen-firefox-test-") as directory:
             )
         assert uuid, "Extension origin not found"
         driver.get("moz-extension://" + uuid + "/explorer.html?" + urlencode({"path": str(fixture)}))
+        assert driver.execute_async_script("const done=arguments[arguments.length-1];browser.permissions.getAll().then(p=>done(Array.isArray(p.data_collection)));"), 'Firefox data consent API missing'
         def row(name):
             return driver.find_element(By.XPATH, "//div[@id='fileList']//*[@role='option' and .//*[normalize-space(text())='" + name + "']]")
         wait.until(lambda d: row("sample.txt").is_displayed())

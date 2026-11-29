@@ -25,5 +25,16 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Check connection').click();page.wait_for_function('state.home && !state.busy')
     assert page.locator('.setup-panel').count()==0
     assert not errors, errors
+    # A browser without data-consent support must never contact the native helper.
+    denied=browser.new_page(viewport={'width':1280,'height':800})
+    denied.set_content(html);denied.evaluate(mock+";history.replaceState=()=>{};browser.permissions.getAll=async()=>({});void 0;")
+    denied.add_script_tag(content=(root/'extension/explorer.js').read_text())
+    denied.get_by_role('heading',name='Local file access requires consent').wait_for()
+    assert denied.evaluate('requests.length===0 && readPorts===0')
+    denied.get_by_role('button',name='Check permissions again').click()
+    assert denied.evaluate('requests.length===0 && readPorts===0')
+    denied.evaluate("()=>{browser.permissions.getAll=async()=>({data_collection:[\"personallyIdentifyingInfo\",\"searchTerms\",\"authenticationInfo\",\"financialAndPaymentInfo\",\"healthInfo\",\"personalCommunications\",\"locationInfo\"]})}")
+    denied.get_by_role('button',name='Check permissions again').click()
+    denied.wait_for_function('state.home && !state.busy')
     browser.close()
 print('PASS: missing companion, responsive setup, disabled writes and connection retry')

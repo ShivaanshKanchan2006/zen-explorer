@@ -22,6 +22,8 @@ with zipfile.ZipFile(path) as package:
     assert re.fullmatch(r'\d+\.\d+\.\d+', version)
     assert version in path.name
     assert manifest['browser_specific_settings']['gecko']['id'] == 'zen-explorer@local.dev'
+    assert manifest['browser_specific_settings']['gecko']['strict_min_version'] == '140.0'
+    assert manifest['browser_specific_settings']['gecko']['data_collection_permissions'] == {'required': ["personallyIdentifyingInfo","searchTerms","authenticationInfo","financialAndPaymentInfo","healthInfo","personalCommunications","locationInfo"]}
     assert set(manifest['permissions']) == {'nativeMessaging', 'storage'}
     assert manifest['content_security_policy'] == "script-src 'self'; object-src 'none'; connect-src 'none'"
     for filename, token in [('extension/explorer.js', f"VERSION='{version}'"), ('native/Host.cs', f'const string Version="{version}"'), ('extension/explorer.html', 'v' + version), ('tests/WindowsSmoke.ps1', version)]:

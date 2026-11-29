@@ -2,7 +2,7 @@
 
 ## v1.1.0 — private candidate
 
-[CI run #8](../../actions/runs/46193884556) passed mocked UI/layout/setup, Windows companion and installer compilation, installation/repair, all native checks, uninstallation and asset packaging at commit `e1f063a`. [CI run #10](../../actions/runs/46194310048) also passed real Firefox native integration, including creation, rename, text preview and private-window restriction. Subsequent license packaging changes require a new green run. Manual Zen and signed-installation acceptance remain required.
+[CI run #8](../../actions/runs/46193884556) passed mocked UI/layout/setup, Windows companion and installer compilation, installation/repair, all native checks, uninstallation and asset packaging at commit `e1f063a`. [CI run #10](../../actions/runs/46194310048) also passed real Firefox native integration, including creation, rename, text preview and private-window restriction. CI run #11 passed the license packaging checks. The new consent declaration and fail-closed tests require a new green run. Temporary addon loading does not verify the signed-install consent prompt. Manual Zen and signed-installation acceptance remain required.
 
 ## v1.0.1 — simulated UI acceptance
 

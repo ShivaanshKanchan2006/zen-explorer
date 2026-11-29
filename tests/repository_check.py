@@ -6,6 +6,8 @@ root = Path(__file__).resolve().parents[1]
 m = json.loads((root/'extension/manifest.json').read_text())
 v = m['version']
 assert m['browser_specific_settings']['gecko']['id'] == 'zen-explorer@local.dev'
+assert m['browser_specific_settings']['gecko']['strict_min_version'] == '140.0'
+assert m['browser_specific_settings']['gecko']['data_collection_permissions'] == {'required': ["personallyIdentifyingInfo","searchTerms","authenticationInfo","financialAndPaymentInfo","healthInfo","personalCommunications","locationInfo"]}
 assert m['incognito'] == 'not_allowed'
 assert set(m['permissions']) == {'nativeMessaging', 'storage'}
 assert m['content_security_policy'] == "script-src 'self'; object-src 'none'; connect-src 'none'"
