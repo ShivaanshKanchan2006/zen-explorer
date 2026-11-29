@@ -12,6 +12,6 @@ v1.1.0 CI is configured for static source checks, mocked Chromium UI, Windows na
 
 ## Distribution readiness
 
-Before public release: obtain owner approval of the license and third-party notices; verify Windows and standard Firefox compatibility, security boundaries, installer/onboarding, and safe companion updates; complete Mozilla review and signed-installation tests. Review Git history and release assets for personal information, credentials and metadata. Keep public claims aligned with actual results. See [signing](SIGNING.md) and [testing](TESTING.md).
+Before public release: complete the final provenance and third-party notices review for the maintainer-approved MIT license; verify Windows and standard Firefox compatibility, security boundaries, installer/onboarding, and safe companion updates; complete Mozilla review and signed-installation tests. Review Git history and release assets for personal information, credentials and metadata. Keep public claims aligned with actual results. See [signing](SIGNING.md) and [testing](TESTING.md).
 
 The standard Firefox test uses Selenium/GeckoDriver with a disposable headless browser profile on an isolated Windows test runner. Build the XPI, install the matching companion, set `ZEN_FIREFOX_TEST=1` and run `python tests/firefox_native_smoke.py`. Do not point WebDriver at an existing personal profile. This tests the actual extension and native messaging path, not Zen-specific UI or signing.

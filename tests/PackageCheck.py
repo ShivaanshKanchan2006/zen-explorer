@@ -32,6 +32,9 @@ with zipfile.ZipFile(path) as package:
         assert set(xpi.namelist()) == extension_files, 'Unexpected XPI files'
         for name in extension_files:
             assert xpi.read(name) == read('extension/' + name), f'XPI mismatch: {name}'
+    assert read('LICENSE') == read('extension/LICENSE.txt'), 'License mismatch'
+    read('THIRD_PARTY_NOTICES.md')
+    assert read('extension/THIRD_PARTY_NOTICES.txt') == read('THIRD_PARTY_NOTICES.md'), 'Notices mismatch'
     for required in ('Install.cmd','Install.ps1','Uninstall.cmd','Uninstall.ps1','ReleaseCheck.cmd','README.md','docs/SIGNING.md','docs/TESTING.md','tests/ReleaseCheck.ps1','tests/NativeTestSupport.ps1','tests/ProtocolSmoke.ps1','tests/WindowsSmoke.ps1','tests/ImportSmoke.ps1','tests/Benchmark.ps1','tests/ReadSessionSmoke.ps1','tests/SessionBenchmark.ps1','tests/TransferBenchmark.ps1','tests/ReleaseValidationManual.md'):
         read(required)
     print(f'PASS: v{version} release ZIP and unsigned XPI integrity, source parity, manifest, versions and required files')

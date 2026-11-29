@@ -17,12 +17,12 @@ def write(z, name, data):
     z.writestr(info, data)
 with zipfile.ZipFile(xpi, 'w') as z:
     for p in sorted((root / 'extension').iterdir()):
-        if p.is_file() and p.suffix in {'.js', '.html', '.css', '.json', '.svg'}:
+        if p.is_file() and p.suffix in {'.js', '.html', '.css', '.json', '.svg', '.txt'}:
             write(z, p.name, p.read_bytes())
 # Allowlist source paths; never include generated binaries, logs or local diagnostic reports.
-fixed = ['README.md', 'CHANGELOG.md', 'PRIVACY.md', 'SECURITY.md', 'CONTRIBUTING.md', 'Install.cmd', 'Install.ps1', 'Uninstall.cmd', 'Uninstall.ps1', 'ReleaseCheck.cmd']
+fixed = ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'README.md', 'CHANGELOG.md', 'PRIVACY.md', 'SECURITY.md', 'CONTRIBUTING.md', 'Install.cmd', 'Install.ps1', 'Uninstall.cmd', 'Uninstall.ps1', 'ReleaseCheck.cmd']
 files = [root / p for p in fixed]
-for folder, suffixes in [('extension', {'.js','.html','.css','.json','.svg'}), ('native',{'.cs'}), ('tests',{'.ps1','.py','.md'}), ('docs',{'.md','.csv','.png'}), ('installer',{'.ps1','.py','.iss'})]:
+for folder, suffixes in [('extension', {'.js','.html','.css','.json','.svg','.txt'}), ('native',{'.cs'}), ('tests',{'.ps1','.py','.md'}), ('docs',{'.md','.csv','.png'}), ('installer',{'.ps1','.py','.iss'})]:
     files.extend(p for p in (root/folder).rglob('*') if p.is_file() and p.suffix in suffixes and not p.is_symlink())
 with zipfile.ZipFile(source,'w') as z:
     for p in sorted(set(files)):

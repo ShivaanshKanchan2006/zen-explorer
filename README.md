@@ -4,7 +4,7 @@
 
 Zen Explorer brings local file management into Zen Browser through a Firefox WebExtension and a lightweight Windows companion. Browse your drives, organize files, search your computer, inspect documents, manage archives and verify file integrity without constantly switching to Windows Explorer.
 
-![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
+![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
 
 ![Zen Explorer workspace with file browser and details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -140,7 +140,7 @@ Listing results are native request times, not total browser rendering latency. C
 ### Requirements
 
 - Windows with .NET Framework 4.8 recommended. The precompiled companion installer requires no C# compiler; source installation still does.
-- Zen Browser. The manifest declares Firefox 128+ compatibility; standard Firefox still requires dedicated acceptance testing.
+- Zen Browser. The manifest declares Firefox 128+ compatibility; standard Firefox passed a real native-messaging smoke test in CI; manual Zen and signed-installation testing remain pending.
 - Optional: [Everything](https://www.voidtools.com/) and its ES command-line utility for indexed search; [7-Zip](https://www.7-zip.org/) for additional archive operations.
 
 ### Getting started
@@ -219,8 +219,8 @@ See [privacy disclosure](PRIVACY.md) and [security policy](SECURITY.md).
 - [Signing guide](docs/SIGNING.md)
 - [Contributing](CONTRIBUTING.md)
 
-v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed local mocked UI, layout, dialog and setup checks; Windows native compilation, installer acceptance and real-browser integration remain pending. GitHub Actions now defines Windows and mocked UI checks plus candidate packaging. See [release readiness](docs/RELEASE-READINESS.md).
+v1.0.0 and v1.0.1 passed all nine native Windows acceptance stages. v1.1.0 passed the mocked UI checks, Windows build, install/repair/uninstall, nine native stages and a real Firefox integration smoke test in [CI run #10](../../actions/runs/46194310048). Subsequent licensing and packaging changes require a new CI run. Manual Zen and signed-installation acceptance remain pending. See [release readiness](docs/RELEASE-READINESS.md).
 
 ## License and project status
 
-Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. This repository is a private preview; no public redistribution license has been selected yet. Public distribution requires maintainer approval, third-party licensing review and Mozilla signing.
+Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. MIT is the maintainer-approved license for original Zen Explorer contributions, subject to final provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). This repository remains a private preview; public distribution and Mozilla signing are not yet authorized.

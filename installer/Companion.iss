@@ -24,6 +24,8 @@ SolidCompression=yes
 WizardStyle=modern
 UninstallDisplayName=Zen Explorer Companion
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}\setup-tools"; DestName: "LICENSE.txt"; Flags: ignoreversion
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}\setup-tools"; Flags: ignoreversion
 Source: "..\dist\ZenExplorerHost.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 Source: "..\Install.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall
 Source: "..\extension\manifest.json"; DestDir: "{tmp}\extension"; Flags: deleteafterinstall
