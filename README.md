@@ -1,10 +1,12 @@
 # Zen Explorer
 
+> **Current release status:** This default branch contains the older v1.0.1 development snapshot. The v1.1.0 extension has been submitted to Mozilla Add-ons; review and final Windows/Zen acceptance are pending. For the matching companion source and setup instructions, use the [v1.1.0 release candidate](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/release/v1.1.0) and its [exact submitted source](https://github.com/ShivaanshKanchan2006/zen-explorer/tree/207ccede24a5929db21d9774ff8904ab23723445). [CI run #12](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46298121356) passed; its temporary artifact is not a permanent public release. Do not install the older helper for v1.1.0.
+
 **A Windows file manager, built into your browser workspace.**
 
 Zen Explorer brings local file management into Zen Browser through a Firefox WebExtension and a lightweight Windows companion. Browse your drives, organize files, search your computer, inspect documents, manage archives and verify file integrity without constantly switching to Windows Explorer.
 
-![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Private preview](https://img.shields.io/badge/status-private%20preview-orange)
+![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-7766aa) ![Windows](https://img.shields.io/badge/platform-Windows-3974bc) ![JavaScript + C#](https://img.shields.io/badge/architecture-JavaScript%20%2B%20C%23-565a63) ![Public source](https://img.shields.io/badge/status-public%20source-orange)
 
 ![Zen Explorer workspace with file browser and details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -134,7 +136,7 @@ Listing results are native request times, not total browser rendering latency. C
 
 ## Installation
 
-> **Private development preview (v1.0.1).** This release is unsigned. Permanent installation and public distribution are pending Mozilla review, licensing and compatibility checks.
+> **Older development snapshot (v1.0.1).** The instructions below are for this branch only. For the submitted v1.1.0 candidate follow the link above.
 
 ### Requirements
 
@@ -144,7 +146,7 @@ Listing results are native request times, not total browser rendering latency. C
 
 ### Getting started
 
-1. Download the matching archive from [Releases](../../releases) or clone this repository.
+1. Clone or download this branch only if you intend to test v1.0.1. The permanent v1.1.0 release is not yet published.
 2. Review the native source and installer. Close existing Explorer tabs and finish active transfers, then run `Install.cmd` to install the current-user Windows companion.
 3. Open `about:debugging#/runtime/this-firefox` in Zen and select **Load Temporary Add-on**.
 4. Choose `extension/manifest.json`.
@@ -221,4 +223,4 @@ v1.0.0 passed all nine native Windows acceptance stages. v1.0.1 passed the simul
 
 ## License and project status
 
-Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. This repository is a private preview; no public redistribution license has been selected yet. Public distribution requires maintainer approval, third-party licensing review and Mozilla signing.
+Zen Explorer is an independent project and is not affiliated with Zen Browser, Mozilla or Microsoft. The maintainer selected MIT for original Zen Explorer contributions, subject to provenance and third-party review. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md). The repository is public; production binary distribution and Mozilla signing remain pending.
