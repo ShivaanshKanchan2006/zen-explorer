@@ -14,6 +14,7 @@
 </p>
 
 <p align="center">
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/zen-explorer/">Install extension</a> ·
   <a href="https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0">Download companion</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#features">Features</a> ·
@@ -28,7 +29,7 @@ Zen Explorer is a Windows file manager integrated into Zen Browser and compatibl
 **Local-first. No cloud account, telemetry, remote file-upload service or permanent background helper required.** Zen Explorer is an independent project, not affiliated with Zen Browser, Mozilla or Microsoft.
 
 > [!NOTE]
-> **Release status:** v1.1.0 source is public and the extension has been submitted to Mozilla Add-ons. Automated Windows, Firefox and Zen tests passed; the maintainer reports passing the final desktop checks. Mozilla approval and permanent signed installation are not yet verified. The [Windows companion v1.1.0](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0) is available as a public prerelease. The signed browser add-on is still pending verified Mozilla approval.
+> **Release status:** [Zen Explorer v1.1.0 is available on Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/zen-explorer/). The separate [Windows companion v1.1.0](https://github.com/ShivaanshKanchan2006/zen-explorer/releases/tag/v1.1.0) is available as a public prerelease. Automated Windows, Firefox and Zen tests passed; the maintainer reports passing the final desktop checks. A fresh end-to-end test of the store-installed extension and companion remains unverified.
 
 ![Zen Explorer file browser and Details panel](docs/screenshots/ZenExplorer-preview.png)
 
@@ -124,9 +125,13 @@ Zen Explorer has **two required parts**: the browser extension and the local Win
 
 ### Install the browser extension
 
-The extension has been submitted to Mozilla Add-ons; approval and permanent signed installation remain unverified. Until the signed extension is available, use the temporary source-testing method below. Once approved, install it from Mozilla Add-ons, accept the required local-data permissions and open Zen Explorer from its toolbar button or `Alt+Shift+E`. Use the setup screen's **Check connection** button if needed. Do not disable browser signature checks.
+1. Install [Zen Explorer from Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/zen-explorer/) in a supported desktop browser on Windows.
+2. Review and accept the required local-data permissions, then open Zen Explorer using its toolbar button or `Alt+Shift+E`.
+3. With the matching Windows companion installed, use **Check connection** on the setup screen. Test with disposable files before working with important data.
 
-### Test the current source
+The extension and companion are separate downloads; the extension alone cannot access local files. Do not disable browser signature checks.
+
+### Test the current source (contributors)
 
 1. [Download the v1.1.0 submission source ZIP](https://github.com/ShivaanshKanchan2006/zen-explorer/archive/207ccede24a5929db21d9774ff8904ab23723445.zip) and extract it, or clone the repository and check out that commit.
 2. Finish active transfers, close existing Zen Explorer tabs and export preferences if upgrading.
@@ -253,7 +258,8 @@ For source building and testing, see the [development guide](docs/DEVELOPMENT.md
 | Real Windows clipboard, stale token and distinct-volume move tests | Passed in CI |
 | Actual Firefox and Zen 1.25b temporary extension/native integration | Passed in CI |
 | Seven final interactive desktop checks | Passed, maintainer-reported |
-| AMO approval and permanent signed installation | Not yet verified |
+| Mozilla Add-ons listing | [v1.1.0 publicly available](https://addons.mozilla.org/en-US/firefox/addon/zen-explorer/) |
+| End-to-end store installation and restart persistence | Not yet verified |
 
 [Expanded CI run #16](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46306509204) · [Latest verified acceptance run #19](https://github.com/ShivaanshKanchan2006/zen-explorer/actions/runs/46307279473) · [Release readiness](docs/RELEASE-READINESS.md) · [Changelog](CHANGELOG.md)
 
